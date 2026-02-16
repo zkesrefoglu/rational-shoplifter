@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<!-- saved from url=(0031)file:///Z:/Downloads/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Rational Shoplifter | ZKE Solutions</title>
+  <meta name="description" content="Interactive Becker model calculator for self-checkout theft economics. Why the expected benefit is 17x the expected cost.">
+  <meta property="og:title" content="The Rational Shoplifter | ZKE Solutions">
+  <meta property="og:description" content="Interactive economics of self-checkout theft. Run the numbers yourself.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link href="./The Rational Shoplifter _ ZKE Solutions_files/css2" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a0a; overflow-x: hidden; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: #222; border-radius: 2px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #c1382a; cursor: pointer; border: 2px solid #0a0a0a; }
+    input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #c1382a; cursor: pointer; border: 2px solid #0a0a0a; }
+    button:hover { opacity: 0.85; }
+    @media (max-width: 700px) {
+      .calc-grid { grid-template-columns: 1fr !important; }
+      .country-grid { grid-template-columns: 1fr !important; }
+      .stats-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+<script>"use strict";
+
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : String(i); }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+var _React = React,
+  useState = _React.useState,
+  useEffect = _React.useEffect;
+var waterfall = function waterfall(inputs) {
+  var thefts = inputs.thefts,
+    detectRate = inputs.detectRate,
+    reportRate = inputs.reportRate,
+    clearanceRate = inputs.clearanceRate,
+    convictionRate = inputs.convictionRate,
+    sentenceRate = inputs.sentenceRate,
+    avgFine = inputs.avgFine,
+    theftValue = inputs.theftValue;
+  var detected = Math.round(thefts * detectRate);
+  var reported = Math.round(detected * reportRate);
+  var cleared = Math.round(reported * clearanceRate);
+  var convicted = Math.round(cleared * convictionRate);
+  var sentenced = Math.round(convicted * sentenceRate);
+  var expectedPenalty = theftValue * detectRate * reportRate * clearanceRate * convictionRate * sentenceRate * avgFine / theftValue;
+  var ratio = theftValue / expectedPenalty;
+  return {
+    detected: detected,
+    reported: reported,
+    cleared: cleared,
+    convicted: convicted,
+    sentenced: sentenced,
+    expectedPenalty: expectedPenalty.toFixed(2),
+    ratio: ratio.toFixed(0),
+    steps: [{
+      label: "Thefts",
+      value: thefts,
+      pct: 100
+    }, {
+      label: "Detected",
+      value: detected,
+      pct: detected / thefts * 100
+    }, {
+      label: "Reported to Police",
+      value: reported,
+      pct: reported / thefts * 100
+    }, {
+      label: "Cleared (Arrest)",
+      value: cleared,
+      pct: cleared / thefts * 100
+    }, {
+      label: "Convicted",
+      value: convicted,
+      pct: convicted / thefts * 100
+    }, {
+      label: "Sentenced",
+      value: sentenced,
+      pct: sentenced / thefts * 100
+    }]
+  };
+};
+var defaultInputs = {
+  theftValue: 30,
+  detectRate: 0.02,
+  reportRate: 0.50,
+  clearanceRate: 0.17,
+  convictionRate: 0.57,
+  sentenceRate: 0.42,
+  avgFine: 350,
+  thefts: 1000
+};
+var sliderConfig = [{
+  key: "theftValue",
+  label: "Average Theft Value",
+  min: 5,
+  max: 200,
+  step: 5,
+  prefix: "$",
+  suffix: "",
+  source: "NRF avg: $125; typical SCO: $20-50"
+}, {
+  key: "detectRate",
+  label: "Store Detection Rate",
+  min: 0.005,
+  max: 0.15,
+  step: 0.005,
+  prefix: "",
+  suffix: "%",
+  mult: 100,
+  source: "Industry: ~2% (Capital One Shopping)"
+}, {
+  key: "reportRate",
+  label: "Reported to Police",
+  min: 0.10,
+  max: 0.90,
+  step: 0.05,
+  prefix: "",
+  suffix: "%",
+  mult: 100,
+  source: "BJS/NCVS: ~25% of larceny reported"
+}, {
+  key: "clearanceRate",
+  label: "Police Clearance Rate",
+  min: 0.05,
+  max: 0.30,
+  step: 0.01,
+  prefix: "",
+  suffix: "%",
+  mult: 100,
+  source: "FBI UCR 2024: 17.3% larceny-theft"
+}, {
+  key: "convictionRate",
+  label: "Conviction Rate",
+  min: 0.20,
+  max: 0.95,
+  step: 0.05,
+  prefix: "",
+  suffix: "%",
+  mult: 100,
+  source: "Manhattan DA: 94% (2018) to 57% (2023)"
+}, {
+  key: "sentenceRate",
+  label: "Sentenced (of convicted)",
+  min: 0.20,
+  max: 0.80,
+  step: 0.05,
+  prefix: "",
+  suffix: "%",
+  mult: 100,
+  source: "Short-term sentences collapsed post-2020"
+}, {
+  key: "avgFine",
+  label: "Average Fine / Penalty",
+  min: 100,
+  max: 1000,
+  step: 50,
+  prefix: "$",
+  suffix: "",
+  source: "Civil recovery demand: $200-$500"
+}];
+var comparisonData = [{
+  country: "United States",
+  shrinkRate: "1.6%",
+  scoIncrease: "2.7-4x",
+  response: "Mass SCO pullbacks"
+}, {
+  country: "United Kingdom",
+  shrinkRate: "1.7%",
+  scoIncrease: "52% higher",
+  response: "Body cams, facial recognition"
+}, {
+  country: "Japan",
+  shrinkRate: "0.42%",
+  scoIncrease: "80% of theft at SCO",
+  response: "AI monitors, data sharing"
+}];
+var timelineData = [{
+  year: "2003",
+  event: "First SCO deployed at scale",
+  type: "adopt"
+}, {
+  year: "2018",
+  event: "16% of grocery transactions",
+  type: "adopt"
+}, {
+  year: "2020",
+  event: "COVID contactless surge — 23%",
+  type: "peak"
+}, {
+  year: "2021",
+  event: "30% of transactions; 96% of retailers offer SCO",
+  type: "peak"
+}, {
+  year: "2022",
+  event: "Target: $700-800M shrink losses",
+  type: "warn"
+}, {
+  year: "2023",
+  event: "Target: $1.2B shrink; Booths UK removes from 26/28 stores",
+  type: "pullback"
+}, {
+  year: "2024 Mar",
+  event: "Dollar General: 3-pronged pullback announced",
+  type: "pullback"
+}, {
+  year: "2024 May",
+  event: "Dollar General: 12,000 stores stripped of SCO",
+  type: "pullback"
+}, {
+  year: "2024",
+  event: "Target: 10-item cap at ~2,000 stores",
+  type: "pullback"
+}, {
+  year: "2024",
+  event: "Five Below: phasing out SCO almost entirely",
+  type: "pullback"
+}, {
+  year: "2024 Q3",
+  event: "Dollar General: 29bp margin improvement — shrink falls",
+  type: "result"
+}];
+function Slider(_ref) {
+  var config = _ref.config,
+    value = _ref.value,
+    _onChange = _ref.onChange;
+  var displayValue = config.mult ? (value * config.mult).toFixed(1) : value;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+      marginBottom: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 13,
+      fontWeight: 500,
+      color: "#b0b0b0"
+    }
+  }, config.label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 16,
+      fontWeight: 700,
+      color: "#fff"
+    }
+  }, config.prefix, displayValue, config.suffix)), /*#__PURE__*/React.createElement("input", {
+    type: "range",
+    min: config.min,
+    max: config.max,
+    step: config.step,
+    value: value,
+    onChange: function onChange(e) {
+      return _onChange(config.key, parseFloat(e.target.value));
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 10,
+      color: "#666",
+      marginTop: 2,
+      fontStyle: "italic"
+    }
+  }, config.source));
+}
+function WaterfallBar(_ref2) {
+  var step = _ref2.step,
+    index = _ref2.index,
+    maxValue = _ref2.maxValue;
+  var width = Math.max(step.value / maxValue * 100, 0.5);
+  var colors = ["#ffffff", "#d4a574", "#c1873b", "#c1382a", "#8b1a1a", "#4a0e0e"];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      marginBottom: 10,
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 140,
+      textAlign: "right",
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 12,
+      color: "#999",
+      flexShrink: 0
+    }
+  }, step.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      position: "relative",
+      height: 28,
+      background: "rgba(255,255,255,0.03)",
+      borderRadius: 3
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      left: 0,
+      top: 0,
+      height: "100%",
+      width: "".concat(width, "%"),
+      background: colors[index] || "#4a0e0e",
+      borderRadius: 3,
+      transition: "width 0.5s ease-out",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "flex-end",
+      paddingRight: 8
+    }
+  }, width > 8 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 11,
+      color: index < 2 ? "#000" : "#fff",
+      fontWeight: 700
+    }
+  }, step.value.toLocaleString())), width <= 8 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      position: "absolute",
+      left: "calc(".concat(width, "% + 8px)"),
+      top: "50%",
+      transform: "translateY(-50%)",
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 11,
+      color: "#999",
+      fontWeight: 700
+    }
+  }, step.value.toLocaleString())), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 50,
+      textAlign: "right",
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 11,
+      color: "#666",
+      flexShrink: 0
+    }
+  }, step.pct.toFixed(1), "%"));
+}
+function App() {
+  var _useState = useState(defaultInputs),
+    _useState2 = _slicedToArray(_useState, 2),
+    inputs = _useState2[0],
+    setInputs = _useState2[1];
+  var _useState3 = useState("calculator"),
+    _useState4 = _slicedToArray(_useState3, 2),
+    activeTab = _useState4[0],
+    setActiveTab = _useState4[1];
+  var _useState5 = useState(false),
+    _useState6 = _slicedToArray(_useState5, 2),
+    animateRatio = _useState6[0],
+    setAnimateRatio = _useState6[1];
+  useEffect(function () {
+    setAnimateRatio(true);
+    var t = setTimeout(function () {
+      return setAnimateRatio(false);
+    }, 600);
+    return function () {
+      return clearTimeout(t);
+    };
+  }, [inputs]);
+  var handleChange = function handleChange(key, value) {
+    return setInputs(function (prev) {
+      return _objectSpread(_objectSpread({}, prev), {}, _defineProperty({}, key, value));
+    });
+  };
+  var result = waterfall(inputs);
+  var expectedPenalty = parseFloat(result.expectedPenalty);
+  var ratio = parseFloat(result.ratio);
+  var verdictColor = ratio > 10 ? "#c1382a" : ratio > 3 ? "#c1873b" : "#2a8c4a";
+  var verdictText = ratio > 10 ? "OVERWHELMINGLY RATIONAL" : ratio > 3 ? "MODERATELY RATIONAL" : "MARGINAL";
+  var verdictSub = ratio > 10 ? "Becker's model predicts widespread theft under these conditions. The expected penalty is negligible relative to the gain." : ratio > 3 ? "Theft is still rational for risk-neutral actors, but risk-averse individuals may be deterred." : "Close to equilibrium. Small changes in enforcement could shift behavior significantly.";
+  var tabs = [{
+    id: "calculator",
+    label: "The Calculator"
+  }, {
+    id: "waterfall",
+    label: "The Funnel"
+  }, {
+    id: "global",
+    label: "Global View"
+  }, {
+    id: "timeline",
+    label: "The Reckoning"
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#0a0a0a",
+      color: "#e0e0e0",
+      minHeight: "100vh",
+      fontFamily: "'Outfit', sans-serif",
+      position: "relative",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E\")",
+      pointerEvents: "none",
+      zIndex: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative",
+      zIndex: 1,
+      maxWidth: 820,
+      margin: "0 auto",
+      padding: "40px 24px 80px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 48,
+      borderBottom: "1px solid rgba(255,255,255,0.08)",
+      paddingBottom: 32
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      letterSpacing: "0.3em",
+      color: "#c1382a",
+      textTransform: "uppercase",
+      marginBottom: 12
+    }
+  }, "ZKE Solutions \xB7 Applied Economics"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: "clamp(36px, 6vw, 56px)",
+      fontWeight: 400,
+      lineHeight: 1.05,
+      margin: "0 0 16px 0",
+      color: "#fff"
+    }
+  }, "The Rational Shoplifter"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: "clamp(18px, 3vw, 24px)",
+      fontStyle: "italic",
+      color: "#999",
+      lineHeight: 1.4,
+      margin: 0,
+      maxWidth: 600
+    }
+  }, "Why self-checkout theft is the predictable equilibrium of a system retailers chose to build"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 24,
+      marginTop: 20,
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      color: "#555",
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "Becker (1968)"), /*#__PURE__*/React.createElement("span", null, "\xB7"), /*#__PURE__*/React.createElement("span", null, "Tsebelis (1990)"), /*#__PURE__*/React.createElement("span", null, "\xB7"), /*#__PURE__*/React.createElement("span", null, "ECR / Beck (2018, 2022)"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 0,
+      marginBottom: 36,
+      borderBottom: "1px solid rgba(255,255,255,0.08)",
+      overflowX: "auto"
+    }
+  }, tabs.map(function (tab) {
+    return /*#__PURE__*/React.createElement("button", {
+      key: tab.id,
+      onClick: function onClick() {
+        return setActiveTab(tab.id);
+      },
+      style: {
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 11,
+        color: activeTab === tab.id ? "#fff" : "#555",
+        padding: "10px 16px",
+        whiteSpace: "nowrap",
+        borderBottom: activeTab === tab.id ? "2px solid #c1382a" : "2px solid transparent",
+        transition: "all 0.2s"
+      }
+    }, tab.label);
+  })), activeTab === "calculator" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "calc-grid",
+    style: {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: 40
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      letterSpacing: "0.2em",
+      color: "#555",
+      textTransform: "uppercase",
+      marginBottom: 16
+    }
+  }, "Adjust Assumptions"), sliderConfig.map(function (config) {
+    return /*#__PURE__*/React.createElement(Slider, {
+      key: config.key,
+      config: config,
+      value: inputs[config.key],
+      onChange: handleChange
+    });
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return setInputs(defaultInputs);
+    },
+    style: {
+      background: "rgba(255,255,255,0.05)",
+      border: "1px solid rgba(255,255,255,0.1)",
+      color: "#666",
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      padding: "6px 14px",
+      cursor: "pointer",
+      borderRadius: 3,
+      marginTop: 8
+    }
+  }, "Reset to defaults")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      letterSpacing: "0.2em",
+      color: "#555",
+      textTransform: "uppercase",
+      marginBottom: 16
+    }
+  }, "Becker Model Output"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(193,56,42,0.06)",
+      border: "1px solid rgba(193,56,42,0.15)",
+      borderRadius: 6,
+      padding: 28,
+      textAlign: "center",
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      color: "#888",
+      letterSpacing: "0.15em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Benefit-to-Cost Ratio"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: ratio > 99 ? 64 : 80,
+      fontWeight: 400,
+      color: verdictColor,
+      lineHeight: 1,
+      marginBottom: 4,
+      transition: "transform 0.3s",
+      transform: animateRatio ? "scale(1.05)" : "scale(1)"
+    }
+  }, ratio > 999 ? "999+" : result.ratio, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 28,
+      color: "#666"
+    }
+  }, ":1")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 11,
+      fontWeight: 700,
+      color: verdictColor,
+      letterSpacing: "0.15em",
+      marginBottom: 8
+    }
+  }, verdictText), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 12,
+      color: "#777",
+      lineHeight: 1.5,
+      maxWidth: 320,
+      margin: "0 auto"
+    }
+  }, verdictSub)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: 12,
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.03)",
+      borderRadius: 4,
+      padding: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 9,
+      color: "#666",
+      textTransform: "uppercase"
+    }
+  }, "Gain per theft"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 24,
+      fontWeight: 700,
+      color: "#fff",
+      marginTop: 4
+    }
+  }, "$", inputs.theftValue)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.03)",
+      borderRadius: 4,
+      padding: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 9,
+      color: "#666",
+      textTransform: "uppercase"
+    }
+  }, "Expected penalty"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 24,
+      fontWeight: 700,
+      color: verdictColor,
+      marginTop: 4
+    }
+  }, "$", result.expectedPenalty))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.02)",
+      borderRadius: 4,
+      padding: 16,
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      color: "#555",
+      lineHeight: 2,
+      borderLeft: "2px solid rgba(193,56,42,0.3)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: "#888",
+      marginBottom: 4
+    }
+  }, "E(penalty) = P(detect) x P(report) x P(clear) x P(convict) x P(sentence) x Fine"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: "#bbb"
+    }
+  }, "= ", inputs.detectRate, " x ", inputs.reportRate, " x ", inputs.clearanceRate, " x ", inputs.convictionRate, " x ", inputs.sentenceRate, " x $", inputs.avgFine), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: "#c1382a",
+      fontWeight: 700
+    }
+  }, "= $", result.expectedPenalty, " expected cost per theft")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      padding: "16px 20px",
+      background: "rgba(193,56,42,0.04)",
+      borderRadius: 4,
+      border: "1px solid rgba(193,56,42,0.1)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: 15,
+      fontStyle: "italic",
+      color: "#ccc",
+      lineHeight: 1.6
+    }
+  }, "\"A rational agent steals when the expected benefit exceeds the expected cost. The question is not why people steal at self-checkout. The question is why anyone pays.\""), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 9,
+      color: "#555",
+      marginTop: 8
+    }
+  }, "After Gary Becker, \"Crime and Punishment: An Economic Approach\" (1968)"))))), activeTab === "waterfall" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: 24,
+      color: "#fff",
+      marginBottom: 8
+    }
+  }, "The Enforcement Funnel"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 14,
+      color: "#888",
+      lineHeight: 1.6,
+      margin: 0
+    }
+  }, "What happens to ", inputs.thefts.toLocaleString(), " self-checkout thefts as they pass through the criminal justice system. Each stage filters out the vast majority of incidents.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 32
+    }
+  }, result.steps.map(function (step, i) {
+    return /*#__PURE__*/React.createElement(WaterfallBar, {
+      key: i,
+      step: step,
+      index: i,
+      maxValue: inputs.thefts
+    });
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "stats-grid",
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(3, 1fr)",
+      gap: 16,
+      marginBottom: 32
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.03)",
+      borderRadius: 4,
+      padding: 20,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 32,
+      fontWeight: 700,
+      color: "#c1382a"
+    }
+  }, result.steps[result.steps.length - 1].pct.toFixed(2), "%"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 11,
+      color: "#666",
+      marginTop: 4
+    }
+  }, "of thefts reach sentencing")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.03)",
+      borderRadius: 4,
+      padding: 20,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 32,
+      fontWeight: 700,
+      color: "#c1873b"
+    }
+  }, "$", result.expectedPenalty), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 11,
+      color: "#666",
+      marginTop: 4
+    }
+  }, "expected cost per theft")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "rgba(255,255,255,0.03)",
+      borderRadius: 4,
+      padding: 20,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 32,
+      fontWeight: 700,
+      color: "#fff"
+    }
+  }, (inputs.thefts - result.sentenced).toLocaleString()), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 11,
+      color: "#666",
+      marginTop: 4
+    }
+  }, "of ", inputs.thefts.toLocaleString(), " face zero consequences"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "20px 24px",
+      background: "rgba(255,255,255,0.02)",
+      borderRadius: 4,
+      borderLeft: "3px solid #c1382a"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: 16,
+      fontStyle: "italic",
+      color: "#ccc",
+      lineHeight: 1.6,
+      marginBottom: 8
+    }
+  }, "Becker's key insight: raising fines (f) without raising detection probability (p) is futile. If p approaches zero, no finite f can deter."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 13,
+      color: "#888",
+      lineHeight: 1.6
+    }
+  }, "Retailers chose to minimize p (one attendant for 6-10 machines, no confrontation policies) while relying on f (civil recovery letters, criminal penalties). Becker predicted exactly this outcome in 1968."))), activeTab === "global" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: 24,
+      color: "#fff",
+      marginBottom: 8
+    }
+  }, "The Evidence Is Not Ambiguous"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 14,
+      color: "#888",
+      lineHeight: 1.6,
+      margin: 0
+    }
+  }, "Self-checkout increases theft in every country where it's been deployed. Japan's shrinkage rate is one-quarter of the U.S. rate \u2014 and 80% of their shoplifting now occurs at SCO.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gap: 16,
+      marginBottom: 32
+    }
+  }, comparisonData.map(function (row, i) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "country-grid",
+      style: {
+        background: "rgba(255,255,255,0.03)",
+        borderRadius: 6,
+        padding: 24,
+        display: "grid",
+        gridTemplateColumns: "120px 1fr 1fr 1fr",
+        gap: 20,
+        alignItems: "center",
+        borderLeft: "3px solid ".concat(i === 0 ? "#c1382a" : i === 1 ? "#c1873b" : "#d4a574")
+      }
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Instrument Serif', serif",
+        fontSize: 20,
+        color: "#fff"
+      }
+    }, row.country)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 9,
+        color: "#555",
+        textTransform: "uppercase"
+      }
+    }, "Shrinkage Rate"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 18,
+        fontWeight: 700,
+        color: "#fff",
+        marginTop: 2
+      }
+    }, row.shrinkRate)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 9,
+        color: "#555",
+        textTransform: "uppercase"
+      }
+    }, "SCO Theft Increase"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 18,
+        fontWeight: 700,
+        color: "#c1382a",
+        marginTop: 2
+      }
+    }, row.scoIncrease)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 9,
+        color: "#555",
+        textTransform: "uppercase"
+      }
+    }, "Response"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Outfit', sans-serif",
+        fontSize: 13,
+        color: "#999",
+        marginTop: 2
+      }
+    }, row.response)));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      letterSpacing: "0.2em",
+      color: "#555",
+      textTransform: "uppercase",
+      marginBottom: 12
+    }
+  }, "By the Numbers"), /*#__PURE__*/React.createElement("div", {
+    className: "stats-grid",
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(2, 1fr)",
+      gap: 12,
+      marginBottom: 32
+    }
+  }, [{
+    stat: "$112.1B",
+    label: "U.S. retail shrinkage, FY2022 (NRF)"
+  }, {
+    stat: "27%",
+    label: "of Americans admit intentional SCO theft (2025)"
+  }, {
+    stat: "0%",
+    label: "of shrinkage covered by standard insurance"
+  }, {
+    stat: "$1.2B",
+    label: "Target's annual shrink losses (FY2023)"
+  }, {
+    stat: "12,000",
+    label: "Dollar General stores stripped of SCO"
+  }, {
+    stat: "29bp",
+    label: "DG margin improvement after SCO removal"
+  }, {
+    stat: "1.2M",
+    label: "Civil recovery demand letters/year (Palmer Reifler)"
+  }, {
+    stat: "<10",
+    label: "Actual lawsuits filed per year (same firm)"
+  }].map(function (item, i) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        background: "rgba(255,255,255,0.03)",
+        borderRadius: 4,
+        padding: 16,
+        display: "flex",
+        alignItems: "baseline",
+        gap: 12
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 16,
+        fontWeight: 700,
+        color: "#c1382a",
+        flexShrink: 0
+      }
+    }, item.stat), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: "'Outfit', sans-serif",
+        fontSize: 12,
+        color: "#777"
+      }
+    }, item.label));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "20px 24px",
+      background: "rgba(193,56,42,0.04)",
+      borderRadius: 4,
+      border: "1px solid rgba(193,56,42,0.12)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 10,
+      color: "#c1382a",
+      letterSpacing: "0.15em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "The Insurance Gap"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 14,
+      color: "#ccc",
+      lineHeight: 1.7
+    }
+  }, "Standard commercial property insurance covers burglary and robbery \u2014 not shoplifting. Shrinkage is classified as \"mysterious disappearance\" and explicitly excluded. The entire $112 billion is self-insured, unrecoverable loss passed through to every customer who pays."))), activeTab === "timeline" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: 24,
+      color: "#fff",
+      marginBottom: 8
+    }
+  }, "The Reckoning"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 14,
+      color: "#888",
+      lineHeight: 1.6,
+      margin: 0
+    }
+  }, "Retailers spent two decades building frictionless theft infrastructure, then acted surprised when people used it. The pullback began in 2023. By mid-2024, the four largest discount and mass-market retailers had all restricted or removed self-checkout.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative",
+      paddingLeft: 32,
+      marginBottom: 40
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      left: 7,
+      top: 8,
+      bottom: 8,
+      width: 2,
+      background: "linear-gradient(to bottom, #d4a574, #c1873b, #c1382a, #4a0e0e)"
+    }
+  }), timelineData.map(function (item, i) {
+    var dotColor = item.type === "adopt" ? "#d4a574" : item.type === "peak" ? "#c1873b" : item.type === "warn" ? "#c1382a" : item.type === "result" ? "#2a8c4a" : "#8b1a1a";
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        display: "flex",
+        gap: 20,
+        marginBottom: 20,
+        alignItems: "flex-start"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 16,
+        height: 16,
+        borderRadius: "50%",
+        background: dotColor,
+        flexShrink: 0,
+        marginTop: 2,
+        position: "relative",
+        zIndex: 1,
+        boxShadow: "0 0 8px ".concat(dotColor, "40")
+      }
+    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Space Mono', monospace",
+        fontSize: 12,
+        fontWeight: 700,
+        color: dotColor
+      }
+    }, item.year), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'Outfit', sans-serif",
+        fontSize: 14,
+        color: "#ccc",
+        marginTop: 2
+      }
+    }, item.event)));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "24px 28px",
+      background: "rgba(255,255,255,0.02)",
+      borderRadius: 4,
+      borderLeft: "3px solid #c1382a"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Instrument Serif', serif",
+      fontSize: 16,
+      fontStyle: "italic",
+      color: "#ccc",
+      lineHeight: 1.7,
+      marginBottom: 12
+    }
+  }, "In game theory, increasing the penalty for an offense in a mixed-strategy equilibrium does not reduce the crime rate. It causes the enforcer to reduce enforcement frequency. The only way to change the equilibrium is to change the structure of the game."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Outfit', sans-serif",
+      fontSize: 13,
+      color: "#888",
+      lineHeight: 1.6
+    }
+  }, "Dollar General understood this. They didn't increase penalties. They didn't add cameras. They removed the machines. Margin recovered within two quarters."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 9,
+      color: "#555",
+      marginTop: 12
+    }
+  }, "Tsebelis, \"Penalty Has No Impact on Crime\" \u2014 American Political Science Review (1990)"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 56,
+      paddingTop: 24,
+      borderTop: "1px solid rgba(255,255,255,0.06)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Space Mono', monospace",
+      fontSize: 9,
+      color: "#444",
+      lineHeight: 2
+    }
+  }, "Sources: Becker (1968), Tsebelis (1990), ECR/Beck (2018, 2022), NRF National Retail Security Survey, FBI UCR (2019-2024), Manhattan DA Dashboard, BJS/NCVS, LendingTree (2025), Target/Dollar General SEC filings.", /*#__PURE__*/React.createElement("br", null), "Interactive model for educational purposes. Not investment advice.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("a", {
+    href: "https://zkesolutions.substack.com",
+    style: {
+      color: "#555",
+      textDecoration: "none"
+    }
+  }, "zkesolutions.substack.com")))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render( /*#__PURE__*/React.createElement(App, null));
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfUmVhY3QiLCJSZWFjdCIsInVzZVN0YXRlIiwidXNlRWZmZWN0Iiwid2F0ZXJmYWxsIiwiaW5wdXRzIiwidGhlZnRzIiwiZGV0ZWN0UmF0ZSIsInJlcG9ydFJhdGUiLCJjbGVhcmFuY2VSYXRlIiwiY29udmljdGlvblJhdGUiLCJzZW50ZW5jZVJhdGUiLCJhdmdGaW5lIiwidGhlZnRWYWx1ZSIsImRldGVjdGVkIiwiTWF0aCIsInJvdW5kIiwicmVwb3J0ZWQiLCJjbGVhcmVkIiwiY29udmljdGVkIiwic2VudGVuY2VkIiwiZXhwZWN0ZWRQZW5hbHR5IiwicmF0aW8iLCJ0b0ZpeGVkIiwic3RlcHMiLCJsYWJlbCIsInZhbHVlIiwicGN0IiwiZGVmYXVsdElucHV0cyIsInNsaWRlckNvbmZpZyIsImtleSIsIm1pbiIsIm1heCIsInN0ZXAiLCJwcmVmaXgiLCJzdWZmaXgiLCJzb3VyY2UiLCJtdWx0IiwiY29tcGFyaXNvbkRhdGEiLCJjb3VudHJ5Iiwic2hyaW5rUmF0ZSIsInNjb0luY3JlYXNlIiwicmVzcG9uc2UiLCJ0aW1lbGluZURhdGEiLCJ5ZWFyIiwiZXZlbnQiLCJ0eXBlIiwiU2xpZGVyIiwiX3JlZiIsImNvbmZpZyIsIm9uQ2hhbmdlIiwiZGlzcGxheVZhbHVlIiwiY3JlYXRlRWxlbWVudCIsInN0eWxlIiwibWFyZ2luQm90dG9tIiwiZGlzcGxheSIsImp1c3RpZnlDb250ZW50IiwiYWxpZ25JdGVtcyIsImZvbnRGYW1pbHkiLCJmb250U2l6ZSIsImZvbnRXZWlnaHQiLCJjb2xvciIsImUiLCJwYXJzZUZsb2F0IiwidGFyZ2V0IiwibWFyZ2luVG9wIiwiZm9udFN0eWxlIiwiV2F0ZXJmYWxsQmFyIiwiX3JlZjIiLCJpbmRleCIsIm1heFZhbHVlIiwid2lkdGgiLCJjb2xvcnMiLCJnYXAiLCJ0ZXh0QWxpZ24iLCJmbGV4U2hyaW5rIiwiZmxleCIsInBvc2l0aW9uIiwiaGVpZ2h0IiwiYmFja2dyb3VuZCIsImJvcmRlclJhZGl1cyIsImxlZnQiLCJ0b3AiLCJjb25jYXQiLCJ0cmFuc2l0aW9uIiwicGFkZGluZ1JpZ2h0IiwidG9Mb2NhbGVTdHJpbmciLCJ0cmFuc2Zvcm0iLCJBcHAiLCJfdXNlU3RhdGUiLCJfdXNlU3RhdGUyIiwiX3NsaWNlZFRvQXJyYXkiLCJzZXRJbnB1dHMiLCJfdXNlU3RhdGUzIiwiX3VzZVN0YXRlNCIsImFjdGl2ZVRhYiIsInNldEFjdGl2ZVRhYiIsIl91c2VTdGF0ZTUiLCJfdXNlU3RhdGU2IiwiYW5pbWF0ZVJhdGlvIiwic2V0QW5pbWF0ZVJhdGlvIiwidCIsInNldFRpbWVvdXQiLCJjbGVhclRpbWVvdXQiLCJoYW5kbGVDaGFuZ2UiLCJwcmV2IiwiX29iamVjdFNwcmVhZCIsIl9kZWZpbmVQcm9wZXJ0eSIsInJlc3VsdCIsInZlcmRpY3RDb2xvciIsInZlcmRpY3RUZXh0IiwidmVyZGljdFN1YiIsInRhYnMiLCJpZCIsIm1pbkhlaWdodCIsIm92ZXJmbG93IiwicmlnaHQiLCJib3R0b20iLCJiYWNrZ3JvdW5kSW1hZ2UiLCJwb2ludGVyRXZlbnRzIiwiekluZGV4IiwibWF4V2lkdGgiLCJtYXJnaW4iLCJwYWRkaW5nIiwiYm9yZGVyQm90dG9tIiwicGFkZGluZ0JvdHRvbSIsImxldHRlclNwYWNpbmciLCJ0ZXh0VHJhbnNmb3JtIiwibGluZUhlaWdodCIsImZsZXhXcmFwIiwib3ZlcmZsb3dYIiwibWFwIiwidGFiIiwib25DbGljayIsImJvcmRlciIsImN1cnNvciIsIndoaXRlU3BhY2UiLCJjbGFzc05hbWUiLCJncmlkVGVtcGxhdGVDb2x1bW5zIiwibWluV2lkdGgiLCJib3JkZXJMZWZ0IiwiaSIsImxlbmd0aCIsInJvdyIsInN0YXQiLCJpdGVtIiwicGFkZGluZ0xlZnQiLCJkb3RDb2xvciIsImJveFNoYWRvdyIsInBhZGRpbmdUb3AiLCJib3JkZXJUb3AiLCJocmVmIiwidGV4dERlY29yYXRpb24iLCJSZWFjdERPTSIsImNyZWF0ZVJvb3QiLCJkb2N1bWVudCIsImdldEVsZW1lbnRCeUlkIiwicmVuZGVyIl0sInNvdXJjZXMiOlsiSW5saW5lIEJhYmVsIHNjcmlwdCJdLCJzb3VyY2VzQ29udGVudCI6WyJcbiAgICBjb25zdCB7IHVzZVN0YXRlLCB1c2VFZmZlY3QgfSA9IFJlYWN0O1xuXG4gICAgY29uc3Qgd2F0ZXJmYWxsID0gKGlucHV0cykgPT4ge1xuICAgICAgY29uc3QgeyB0aGVmdHMsIGRldGVjdFJhdGUsIHJlcG9ydFJhdGUsIGNsZWFyYW5jZVJhdGUsIGNvbnZpY3Rpb25SYXRlLCBzZW50ZW5jZVJhdGUsIGF2Z0ZpbmUsIHRoZWZ0VmFsdWUgfSA9IGlucHV0cztcbiAgICAgIGNvbnN0IGRldGVjdGVkID0gTWF0aC5yb3VuZCh0aGVmdHMgKiBkZXRlY3RSYXRlKTtcbiAgICAgIGNvbnN0IHJlcG9ydGVkID0gTWF0aC5yb3VuZChkZXRlY3RlZCAqIHJlcG9ydFJhdGUpO1xuICAgICAgY29uc3QgY2xlYXJlZCA9IE1hdGgucm91bmQocmVwb3J0ZWQgKiBjbGVhcmFuY2VSYXRlKTtcbiAgICAgIGNvbnN0IGNvbnZpY3RlZCA9IE1hdGgucm91bmQoY2xlYXJlZCAqIGNvbnZpY3Rpb25SYXRlKTtcbiAgICAgIGNvbnN0IHNlbnRlbmNlZCA9IE1hdGgucm91bmQoY29udmljdGVkICogc2VudGVuY2VSYXRlKTtcbiAgICAgIGNvbnN0IGV4cGVjdGVkUGVuYWx0eSA9IHRoZWZ0VmFsdWUgKiBkZXRlY3RSYXRlICogcmVwb3J0UmF0ZSAqIGNsZWFyYW5jZVJhdGUgKiBjb252aWN0aW9uUmF0ZSAqIHNlbnRlbmNlUmF0ZSAqIGF2Z0ZpbmUgLyB0aGVmdFZhbHVlO1xuICAgICAgY29uc3QgcmF0aW8gPSB0aGVmdFZhbHVlIC8gZXhwZWN0ZWRQZW5hbHR5O1xuICAgICAgcmV0dXJuIHsgZGV0ZWN0ZWQsIHJlcG9ydGVkLCBjbGVhcmVkLCBjb252aWN0ZWQsIHNlbnRlbmNlZCwgZXhwZWN0ZWRQZW5hbHR5OiBleHBlY3RlZFBlbmFsdHkudG9GaXhlZCgyKSwgcmF0aW86IHJhdGlvLnRvRml4ZWQoMCksIHN0ZXBzOiBbXG4gICAgICAgIHsgbGFiZWw6IFwiVGhlZnRzXCIsIHZhbHVlOiB0aGVmdHMsIHBjdDogMTAwIH0sXG4gICAgICAgIHsgbGFiZWw6IFwiRGV0ZWN0ZWRcIiwgdmFsdWU6IGRldGVjdGVkLCBwY3Q6IChkZXRlY3RlZCAvIHRoZWZ0cyAqIDEwMCkgfSxcbiAgICAgICAgeyBsYWJlbDogXCJSZXBvcnRlZCB0byBQb2xpY2VcIiwgdmFsdWU6IHJlcG9ydGVkLCBwY3Q6IChyZXBvcnRlZCAvIHRoZWZ0cyAqIDEwMCkgfSxcbiAgICAgICAgeyBsYWJlbDogXCJDbGVhcmVkIChBcnJlc3QpXCIsIHZhbHVlOiBjbGVhcmVkLCBwY3Q6IChjbGVhcmVkIC8gdGhlZnRzICogMTAwKSB9LFxuICAgICAgICB7IGxhYmVsOiBcIkNvbnZpY3RlZFwiLCB2YWx1ZTogY29udmljdGVkLCBwY3Q6IChjb252aWN0ZWQgLyB0aGVmdHMgKiAxMDApIH0sXG4gICAgICAgIHsgbGFiZWw6IFwiU2VudGVuY2VkXCIsIHZhbHVlOiBzZW50ZW5jZWQsIHBjdDogKHNlbnRlbmNlZCAvIHRoZWZ0cyAqIDEwMCkgfSxcbiAgICAgIF19O1xuICAgIH07XG5cbiAgICBjb25zdCBkZWZhdWx0SW5wdXRzID0ge1xuICAgICAgdGhlZnRWYWx1ZTogMzAsIGRldGVjdFJhdGU6IDAuMDIsIHJlcG9ydFJhdGU6IDAuNTAsXG4gICAgICBjbGVhcmFuY2VSYXRlOiAwLjE3LCBjb252aWN0aW9uUmF0ZTogMC41Nywgc2VudGVuY2VSYXRlOiAwLjQyLFxuICAgICAgYXZnRmluZTogMzUwLCB0aGVmdHM6IDEwMDAsXG4gICAgfTtcblxuICAgIGNvbnN0IHNsaWRlckNvbmZpZyA9IFtcbiAgICAgIHsga2V5OiBcInRoZWZ0VmFsdWVcIiwgbGFiZWw6IFwiQXZlcmFnZSBUaGVmdCBWYWx1ZVwiLCBtaW46IDUsIG1heDogMjAwLCBzdGVwOiA1LCBwcmVmaXg6IFwiJFwiLCBzdWZmaXg6IFwiXCIsIHNvdXJjZTogXCJOUkYgYXZnOiAkMTI1OyB0eXBpY2FsIFNDTzogJDIwLTUwXCIgfSxcbiAgICAgIHsga2V5OiBcImRldGVjdFJhdGVcIiwgbGFiZWw6IFwiU3RvcmUgRGV0ZWN0aW9uIFJhdGVcIiwgbWluOiAwLjAwNSwgbWF4OiAwLjE1LCBzdGVwOiAwLjAwNSwgcHJlZml4OiBcIlwiLCBzdWZmaXg6IFwiJVwiLCBtdWx0OiAxMDAsIHNvdXJjZTogXCJJbmR1c3RyeTogfjIlIChDYXBpdGFsIE9uZSBTaG9wcGluZylcIiB9LFxuICAgICAgeyBrZXk6IFwicmVwb3J0UmF0ZVwiLCBsYWJlbDogXCJSZXBvcnRlZCB0byBQb2xpY2VcIiwgbWluOiAwLjEwLCBtYXg6IDAuOTAsIHN0ZXA6IDAuMDUsIHByZWZpeDogXCJcIiwgc3VmZml4OiBcIiVcIiwgbXVsdDogMTAwLCBzb3VyY2U6IFwiQkpTL05DVlM6IH4yNSUgb2YgbGFyY2VueSByZXBvcnRlZFwiIH0sXG4gICAgICB7IGtleTogXCJjbGVhcmFuY2VSYXRlXCIsIGxhYmVsOiBcIlBvbGljZSBDbGVhcmFuY2UgUmF0ZVwiLCBtaW46IDAuMDUsIG1heDogMC4zMCwgc3RlcDogMC4wMSwgcHJlZml4OiBcIlwiLCBzdWZmaXg6IFwiJVwiLCBtdWx0OiAxMDAsIHNvdXJjZTogXCJGQkkgVUNSIDIwMjQ6IDE3LjMlIGxhcmNlbnktdGhlZnRcIiB9LFxuICAgICAgeyBrZXk6IFwiY29udmljdGlvblJhdGVcIiwgbGFiZWw6IFwiQ29udmljdGlvbiBSYXRlXCIsIG1pbjogMC4yMCwgbWF4OiAwLjk1LCBzdGVwOiAwLjA1LCBwcmVmaXg6IFwiXCIsIHN1ZmZpeDogXCIlXCIsIG11bHQ6IDEwMCwgc291cmNlOiBcIk1hbmhhdHRhbiBEQTogOTQlICgyMDE4KSB0byA1NyUgKDIwMjMpXCIgfSxcbiAgICAgIHsga2V5OiBcInNlbnRlbmNlUmF0ZVwiLCBsYWJlbDogXCJTZW50ZW5jZWQgKG9mIGNvbnZpY3RlZClcIiwgbWluOiAwLjIwLCBtYXg6IDAuODAsIHN0ZXA6IDAuMDUsIHByZWZpeDogXCJcIiwgc3VmZml4OiBcIiVcIiwgbXVsdDogMTAwLCBzb3VyY2U6IFwiU2hvcnQtdGVybSBzZW50ZW5jZXMgY29sbGFwc2VkIHBvc3QtMjAyMFwiIH0sXG4gICAgICB7IGtleTogXCJhdmdGaW5lXCIsIGxhYmVsOiBcIkF2ZXJhZ2UgRmluZSAvIFBlbmFsdHlcIiwgbWluOiAxMDAsIG1heDogMTAwMCwgc3RlcDogNTAsIHByZWZpeDogXCIkXCIsIHN1ZmZpeDogXCJcIiwgc291cmNlOiBcIkNpdmlsIHJlY292ZXJ5IGRlbWFuZDogJDIwMC0kNTAwXCIgfSxcbiAgICBdO1xuXG4gICAgY29uc3QgY29tcGFyaXNvbkRhdGEgPSBbXG4gICAgICB7IGNvdW50cnk6IFwiVW5pdGVkIFN0YXRlc1wiLCBzaHJpbmtSYXRlOiBcIjEuNiVcIiwgc2NvSW5jcmVhc2U6IFwiMi43LTR4XCIsIHJlc3BvbnNlOiBcIk1hc3MgU0NPIHB1bGxiYWNrc1wiIH0sXG4gICAgICB7IGNvdW50cnk6IFwiVW5pdGVkIEtpbmdkb21cIiwgc2hyaW5rUmF0ZTogXCIxLjclXCIsIHNjb0luY3JlYXNlOiBcIjUyJSBoaWdoZXJcIiwgcmVzcG9uc2U6IFwiQm9keSBjYW1zLCBmYWNpYWwgcmVjb2duaXRpb25cIiB9LFxuICAgICAgeyBjb3VudHJ5OiBcIkphcGFuXCIsIHNocmlua1JhdGU6IFwiMC40MiVcIiwgc2NvSW5jcmVhc2U6IFwiODAlIG9mIHRoZWZ0IGF0IFNDT1wiLCByZXNwb25zZTogXCJBSSBtb25pdG9ycywgZGF0YSBzaGFyaW5nXCIgfSxcbiAgICBdO1xuXG4gICAgY29uc3QgdGltZWxpbmVEYXRhID0gW1xuICAgICAgeyB5ZWFyOiBcIjIwMDNcIiwgZXZlbnQ6IFwiRmlyc3QgU0NPIGRlcGxveWVkIGF0IHNjYWxlXCIsIHR5cGU6IFwiYWRvcHRcIiB9LFxuICAgICAgeyB5ZWFyOiBcIjIwMThcIiwgZXZlbnQ6IFwiMTYlIG9mIGdyb2NlcnkgdHJhbnNhY3Rpb25zXCIsIHR5cGU6IFwiYWRvcHRcIiB9LFxuICAgICAgeyB5ZWFyOiBcIjIwMjBcIiwgZXZlbnQ6IFwiQ09WSUQgY29udGFjdGxlc3Mgc3VyZ2Ug4oCUIDIzJVwiLCB0eXBlOiBcInBlYWtcIiB9LFxuICAgICAgeyB5ZWFyOiBcIjIwMjFcIiwgZXZlbnQ6IFwiMzAlIG9mIHRyYW5zYWN0aW9uczsgOTYlIG9mIHJldGFpbGVycyBvZmZlciBTQ09cIiwgdHlwZTogXCJwZWFrXCIgfSxcbiAgICAgIHsgeWVhcjogXCIyMDIyXCIsIGV2ZW50OiBcIlRhcmdldDogJDcwMC04MDBNIHNocmluayBsb3NzZXNcIiwgdHlwZTogXCJ3YXJuXCIgfSxcbiAgICAgIHsgeWVhcjogXCIyMDIzXCIsIGV2ZW50OiBcIlRhcmdldDogJDEuMkIgc2hyaW5rOyBCb290aHMgVUsgcmVtb3ZlcyBmcm9tIDI2LzI4IHN0b3Jlc1wiLCB0eXBlOiBcInB1bGxiYWNrXCIgfSxcbiAgICAgIHsgeWVhcjogXCIyMDI0IE1hclwiLCBldmVudDogXCJEb2xsYXIgR2VuZXJhbDogMy1wcm9uZ2VkIHB1bGxiYWNrIGFubm91bmNlZFwiLCB0eXBlOiBcInB1bGxiYWNrXCIgfSxcbiAgICAgIHsgeWVhcjogXCIyMDI0IE1heVwiLCBldmVudDogXCJEb2xsYXIgR2VuZXJhbDogMTIsMDAwIHN0b3JlcyBzdHJpcHBlZCBvZiBTQ09cIiwgdHlwZTogXCJwdWxsYmFja1wiIH0sXG4gICAgICB7IHllYXI6IFwiMjAyNFwiLCBldmVudDogXCJUYXJnZXQ6IDEwLWl0ZW0gY2FwIGF0IH4yLDAwMCBzdG9yZXNcIiwgdHlwZTogXCJwdWxsYmFja1wiIH0sXG4gICAgICB7IHllYXI6IFwiMjAyNFwiLCBldmVudDogXCJGaXZlIEJlbG93OiBwaGFzaW5nIG91dCBTQ08gYWxtb3N0IGVudGlyZWx5XCIsIHR5cGU6IFwicHVsbGJhY2tcIiB9LFxuICAgICAgeyB5ZWFyOiBcIjIwMjQgUTNcIiwgZXZlbnQ6IFwiRG9sbGFyIEdlbmVyYWw6IDI5YnAgbWFyZ2luIGltcHJvdmVtZW50IOKAlCBzaHJpbmsgZmFsbHNcIiwgdHlwZTogXCJyZXN1bHRcIiB9LFxuICAgIF07XG5cbiAgICBmdW5jdGlvbiBTbGlkZXIoeyBjb25maWcsIHZhbHVlLCBvbkNoYW5nZSB9KSB7XG4gICAgICBjb25zdCBkaXNwbGF5VmFsdWUgPSBjb25maWcubXVsdCA/ICh2YWx1ZSAqIGNvbmZpZy5tdWx0KS50b0ZpeGVkKDEpIDogdmFsdWU7XG4gICAgICByZXR1cm4gKFxuICAgICAgICA8ZGl2IHN0eWxlPXt7IG1hcmdpbkJvdHRvbTogMjAgfX0+XG4gICAgICAgICAgPGRpdiBzdHlsZT17eyBkaXNwbGF5OiBcImZsZXhcIiwganVzdGlmeUNvbnRlbnQ6IFwic3BhY2UtYmV0d2VlblwiLCBhbGlnbkl0ZW1zOiBcImJhc2VsaW5lXCIsIG1hcmdpbkJvdHRvbTogNCB9fT5cbiAgICAgICAgICAgIDxzcGFuIHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ091dGZpdCcsIHNhbnMtc2VyaWZcIiwgZm9udFNpemU6IDEzLCBmb250V2VpZ2h0OiA1MDAsIGNvbG9yOiBcIiNiMGIwYjBcIiB9fT57Y29uZmlnLmxhYmVsfTwvc3Bhbj5cbiAgICAgICAgICAgIDxzcGFuIHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDE2LCBmb250V2VpZ2h0OiA3MDAsIGNvbG9yOiBcIiNmZmZcIiB9fT5cbiAgICAgICAgICAgICAge2NvbmZpZy5wcmVmaXh9e2Rpc3BsYXlWYWx1ZX17Y29uZmlnLnN1ZmZpeH1cbiAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8aW5wdXQgdHlwZT1cInJhbmdlXCIgbWluPXtjb25maWcubWlufSBtYXg9e2NvbmZpZy5tYXh9IHN0ZXA9e2NvbmZpZy5zdGVwfSB2YWx1ZT17dmFsdWV9XG4gICAgICAgICAgICBvbkNoYW5nZT17KGUpID0+IG9uQ2hhbmdlKGNvbmZpZy5rZXksIHBhcnNlRmxvYXQoZS50YXJnZXQudmFsdWUpKX0gLz5cbiAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ091dGZpdCcsIHNhbnMtc2VyaWZcIiwgZm9udFNpemU6IDEwLCBjb2xvcjogXCIjNjY2XCIsIG1hcmdpblRvcDogMiwgZm9udFN0eWxlOiBcIml0YWxpY1wiIH19Pntjb25maWcuc291cmNlfTwvZGl2PlxuICAgICAgICA8L2Rpdj5cbiAgICAgICk7XG4gICAgfVxuXG4gICAgZnVuY3Rpb24gV2F0ZXJmYWxsQmFyKHsgc3RlcCwgaW5kZXgsIG1heFZhbHVlIH0pIHtcbiAgICAgIGNvbnN0IHdpZHRoID0gTWF0aC5tYXgoKHN0ZXAudmFsdWUgLyBtYXhWYWx1ZSkgKiAxMDAsIDAuNSk7XG4gICAgICBjb25zdCBjb2xvcnMgPSBbXCIjZmZmZmZmXCIsIFwiI2Q0YTU3NFwiLCBcIiNjMTg3M2JcIiwgXCIjYzEzODJhXCIsIFwiIzhiMWExYVwiLCBcIiM0YTBlMGVcIl07XG4gICAgICByZXR1cm4gKFxuICAgICAgICA8ZGl2IHN0eWxlPXt7IGRpc3BsYXk6IFwiZmxleFwiLCBhbGlnbkl0ZW1zOiBcImNlbnRlclwiLCBtYXJnaW5Cb3R0b206IDEwLCBnYXA6IDEyIH19PlxuICAgICAgICAgIDxkaXYgc3R5bGU9e3sgd2lkdGg6IDE0MCwgdGV4dEFsaWduOiBcInJpZ2h0XCIsIGZvbnRGYW1pbHk6IFwiJ091dGZpdCcsIHNhbnMtc2VyaWZcIiwgZm9udFNpemU6IDEyLCBjb2xvcjogXCIjOTk5XCIsIGZsZXhTaHJpbms6IDAgfX0+XG4gICAgICAgICAgICB7c3RlcC5sYWJlbH1cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZsZXg6IDEsIHBvc2l0aW9uOiBcInJlbGF0aXZlXCIsIGhlaWdodDogMjgsIGJhY2tncm91bmQ6IFwicmdiYSgyNTUsMjU1LDI1NSwwLjAzKVwiLCBib3JkZXJSYWRpdXM6IDMgfX0+XG4gICAgICAgICAgICA8ZGl2IHN0eWxlPXt7XG4gICAgICAgICAgICAgIHBvc2l0aW9uOiBcImFic29sdXRlXCIsIGxlZnQ6IDAsIHRvcDogMCwgaGVpZ2h0OiBcIjEwMCVcIiwgd2lkdGg6IGAke3dpZHRofSVgLFxuICAgICAgICAgICAgICBiYWNrZ3JvdW5kOiBjb2xvcnNbaW5kZXhdIHx8IFwiIzRhMGUwZVwiLCBib3JkZXJSYWRpdXM6IDMsIHRyYW5zaXRpb246IFwid2lkdGggMC41cyBlYXNlLW91dFwiLFxuICAgICAgICAgICAgICBkaXNwbGF5OiBcImZsZXhcIiwgYWxpZ25JdGVtczogXCJjZW50ZXJcIiwganVzdGlmeUNvbnRlbnQ6IFwiZmxleC1lbmRcIiwgcGFkZGluZ1JpZ2h0OiA4LFxuICAgICAgICAgICAgfX0+XG4gICAgICAgICAgICAgIHt3aWR0aCA+IDggJiYgKFxuICAgICAgICAgICAgICAgIDxzcGFuIHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDExLCBjb2xvcjogaW5kZXggPCAyID8gXCIjMDAwXCIgOiBcIiNmZmZcIiwgZm9udFdlaWdodDogNzAwIH19PlxuICAgICAgICAgICAgICAgICAge3N0ZXAudmFsdWUudG9Mb2NhbGVTdHJpbmcoKX1cbiAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICl9XG4gICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgIHt3aWR0aCA8PSA4ICYmIChcbiAgICAgICAgICAgICAgPHNwYW4gc3R5bGU9e3sgcG9zaXRpb246IFwiYWJzb2x1dGVcIiwgbGVmdDogYGNhbGMoJHt3aWR0aH0lICsgOHB4KWAsIHRvcDogXCI1MCVcIiwgdHJhbnNmb3JtOiBcInRyYW5zbGF0ZVkoLTUwJSlcIiwgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTEsIGNvbG9yOiBcIiM5OTlcIiwgZm9udFdlaWdodDogNzAwIH19PlxuICAgICAgICAgICAgICAgIHtzdGVwLnZhbHVlLnRvTG9jYWxlU3RyaW5nKCl9XG4gICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICl9XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPGRpdiBzdHlsZT17eyB3aWR0aDogNTAsIHRleHRBbGlnbjogXCJyaWdodFwiLCBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxMSwgY29sb3I6IFwiIzY2NlwiLCBmbGV4U2hyaW5rOiAwIH19PlxuICAgICAgICAgICAge3N0ZXAucGN0LnRvRml4ZWQoMSl9JVxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L2Rpdj5cbiAgICAgICk7XG4gICAgfVxuXG4gICAgZnVuY3Rpb24gQXBwKCkge1xuICAgICAgY29uc3QgW2lucHV0cywgc2V0SW5wdXRzXSA9IHVzZVN0YXRlKGRlZmF1bHRJbnB1dHMpO1xuICAgICAgY29uc3QgW2FjdGl2ZVRhYiwgc2V0QWN0aXZlVGFiXSA9IHVzZVN0YXRlKFwiY2FsY3VsYXRvclwiKTtcbiAgICAgIGNvbnN0IFthbmltYXRlUmF0aW8sIHNldEFuaW1hdGVSYXRpb10gPSB1c2VTdGF0ZShmYWxzZSk7XG5cbiAgICAgIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgICAgIHNldEFuaW1hdGVSYXRpbyh0cnVlKTtcbiAgICAgICAgY29uc3QgdCA9IHNldFRpbWVvdXQoKCkgPT4gc2V0QW5pbWF0ZVJhdGlvKGZhbHNlKSwgNjAwKTtcbiAgICAgICAgcmV0dXJuICgpID0+IGNsZWFyVGltZW91dCh0KTtcbiAgICAgIH0sIFtpbnB1dHNdKTtcblxuICAgICAgY29uc3QgaGFuZGxlQ2hhbmdlID0gKGtleSwgdmFsdWUpID0+IHNldElucHV0cyhwcmV2ID0+ICh7IC4uLnByZXYsIFtrZXldOiB2YWx1ZSB9KSk7XG5cbiAgICAgIGNvbnN0IHJlc3VsdCA9IHdhdGVyZmFsbChpbnB1dHMpO1xuICAgICAgY29uc3QgZXhwZWN0ZWRQZW5hbHR5ID0gcGFyc2VGbG9hdChyZXN1bHQuZXhwZWN0ZWRQZW5hbHR5KTtcbiAgICAgIGNvbnN0IHJhdGlvID0gcGFyc2VGbG9hdChyZXN1bHQucmF0aW8pO1xuICAgICAgY29uc3QgdmVyZGljdENvbG9yID0gcmF0aW8gPiAxMCA/IFwiI2MxMzgyYVwiIDogcmF0aW8gPiAzID8gXCIjYzE4NzNiXCIgOiBcIiMyYThjNGFcIjtcbiAgICAgIGNvbnN0IHZlcmRpY3RUZXh0ID0gcmF0aW8gPiAxMCA/IFwiT1ZFUldIRUxNSU5HTFkgUkFUSU9OQUxcIiA6IHJhdGlvID4gMyA/IFwiTU9ERVJBVEVMWSBSQVRJT05BTFwiIDogXCJNQVJHSU5BTFwiO1xuICAgICAgY29uc3QgdmVyZGljdFN1YiA9IHJhdGlvID4gMTBcbiAgICAgICAgPyBcIkJlY2tlcidzIG1vZGVsIHByZWRpY3RzIHdpZGVzcHJlYWQgdGhlZnQgdW5kZXIgdGhlc2UgY29uZGl0aW9ucy4gVGhlIGV4cGVjdGVkIHBlbmFsdHkgaXMgbmVnbGlnaWJsZSByZWxhdGl2ZSB0byB0aGUgZ2Fpbi5cIlxuICAgICAgICA6IHJhdGlvID4gM1xuICAgICAgICA/IFwiVGhlZnQgaXMgc3RpbGwgcmF0aW9uYWwgZm9yIHJpc2stbmV1dHJhbCBhY3RvcnMsIGJ1dCByaXNrLWF2ZXJzZSBpbmRpdmlkdWFscyBtYXkgYmUgZGV0ZXJyZWQuXCJcbiAgICAgICAgOiBcIkNsb3NlIHRvIGVxdWlsaWJyaXVtLiBTbWFsbCBjaGFuZ2VzIGluIGVuZm9yY2VtZW50IGNvdWxkIHNoaWZ0IGJlaGF2aW9yIHNpZ25pZmljYW50bHkuXCI7XG5cbiAgICAgIGNvbnN0IHRhYnMgPSBbXG4gICAgICAgIHsgaWQ6IFwiY2FsY3VsYXRvclwiLCBsYWJlbDogXCJUaGUgQ2FsY3VsYXRvclwiIH0sXG4gICAgICAgIHsgaWQ6IFwid2F0ZXJmYWxsXCIsIGxhYmVsOiBcIlRoZSBGdW5uZWxcIiB9LFxuICAgICAgICB7IGlkOiBcImdsb2JhbFwiLCBsYWJlbDogXCJHbG9iYWwgVmlld1wiIH0sXG4gICAgICAgIHsgaWQ6IFwidGltZWxpbmVcIiwgbGFiZWw6IFwiVGhlIFJlY2tvbmluZ1wiIH0sXG4gICAgICBdO1xuXG4gICAgICByZXR1cm4gKFxuICAgICAgICA8ZGl2IHN0eWxlPXt7IGJhY2tncm91bmQ6IFwiIzBhMGEwYVwiLCBjb2xvcjogXCIjZTBlMGUwXCIsIG1pbkhlaWdodDogXCIxMDB2aFwiLCBmb250RmFtaWx5OiBcIidPdXRmaXQnLCBzYW5zLXNlcmlmXCIsIHBvc2l0aW9uOiBcInJlbGF0aXZlXCIsIG92ZXJmbG93OiBcImhpZGRlblwiIH19PlxuICAgICAgICAgIDxkaXYgc3R5bGU9e3sgcG9zaXRpb246IFwiZml4ZWRcIiwgdG9wOiAwLCBsZWZ0OiAwLCByaWdodDogMCwgYm90dG9tOiAwLFxuICAgICAgICAgICAgYmFja2dyb3VuZEltYWdlOiBgdXJsKFwiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB2aWV3Qm94PScwIDAgMjU2IDI1NicgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyUzRSUzQ2ZpbHRlciBpZD0nbm9pc2UnJTNFJTNDZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC45JyBudW1PY3RhdmVzPSc0JyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8lM0UlM0MvZmlsdGVyJTNFJTNDcmVjdCB3aWR0aD0nMTAwJTI1JyBoZWlnaHQ9JzEwMCUyNScgZmlsdGVyPSd1cmwoJTIzbm9pc2UpJyBvcGFjaXR5PScwLjAzJy8lM0UlM0Mvc3ZnJTNFXCIpYCxcbiAgICAgICAgICAgIHBvaW50ZXJFdmVudHM6IFwibm9uZVwiLCB6SW5kZXg6IDAgfX0gLz5cblxuICAgICAgICAgIDxkaXYgc3R5bGU9e3sgcG9zaXRpb246IFwicmVsYXRpdmVcIiwgekluZGV4OiAxLCBtYXhXaWR0aDogODIwLCBtYXJnaW46IFwiMCBhdXRvXCIsIHBhZGRpbmc6IFwiNDBweCAyNHB4IDgwcHhcIiB9fT5cbiAgICAgICAgICAgIHsvKiBIZWFkZXIgKi99XG4gICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IG1hcmdpbkJvdHRvbTogNDgsIGJvcmRlckJvdHRvbTogXCIxcHggc29saWQgcmdiYSgyNTUsMjU1LDI1NSwwLjA4KVwiLCBwYWRkaW5nQm90dG9tOiAzMiB9fT5cbiAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxMCwgbGV0dGVyU3BhY2luZzogXCIwLjNlbVwiLCBjb2xvcjogXCIjYzEzODJhXCIsIHRleHRUcmFuc2Zvcm06IFwidXBwZXJjYXNlXCIsIG1hcmdpbkJvdHRvbTogMTIgfX0+XG4gICAgICAgICAgICAgICAgWktFIFNvbHV0aW9ucyAmbWlkZG90OyBBcHBsaWVkIEVjb25vbWljc1xuICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPGgxIHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ0luc3RydW1lbnQgU2VyaWYnLCBzZXJpZlwiLCBmb250U2l6ZTogXCJjbGFtcCgzNnB4LCA2dncsIDU2cHgpXCIsIGZvbnRXZWlnaHQ6IDQwMCwgbGluZUhlaWdodDogMS4wNSwgbWFyZ2luOiBcIjAgMCAxNnB4IDBcIiwgY29sb3I6IFwiI2ZmZlwiIH19PlxuICAgICAgICAgICAgICAgIFRoZSBSYXRpb25hbCBTaG9wbGlmdGVyXG4gICAgICAgICAgICAgIDwvaDE+XG4gICAgICAgICAgICAgIDxwIHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ0luc3RydW1lbnQgU2VyaWYnLCBzZXJpZlwiLCBmb250U2l6ZTogXCJjbGFtcCgxOHB4LCAzdncsIDI0cHgpXCIsIGZvbnRTdHlsZTogXCJpdGFsaWNcIiwgY29sb3I6IFwiIzk5OVwiLCBsaW5lSGVpZ2h0OiAxLjQsIG1hcmdpbjogMCwgbWF4V2lkdGg6IDYwMCB9fT5cbiAgICAgICAgICAgICAgICBXaHkgc2VsZi1jaGVja291dCB0aGVmdCBpcyB0aGUgcHJlZGljdGFibGUgZXF1aWxpYnJpdW0gb2YgYSBzeXN0ZW0gcmV0YWlsZXJzIGNob3NlIHRvIGJ1aWxkXG4gICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBkaXNwbGF5OiBcImZsZXhcIiwgZ2FwOiAyNCwgbWFyZ2luVG9wOiAyMCwgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTAsIGNvbG9yOiBcIiM1NTVcIiwgZmxleFdyYXA6IFwid3JhcFwiIH19PlxuICAgICAgICAgICAgICAgIDxzcGFuPkJlY2tlciAoMTk2OCk8L3NwYW4+PHNwYW4+Jm1pZGRvdDs8L3NwYW4+PHNwYW4+VHNlYmVsaXMgKDE5OTApPC9zcGFuPjxzcGFuPiZtaWRkb3Q7PC9zcGFuPjxzcGFuPkVDUiAvIEJlY2sgKDIwMTgsIDIwMjIpPC9zcGFuPlxuICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgICB7LyogVGFicyAqL31cbiAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZGlzcGxheTogXCJmbGV4XCIsIGdhcDogMCwgbWFyZ2luQm90dG9tOiAzNiwgYm9yZGVyQm90dG9tOiBcIjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LDAuMDgpXCIsIG92ZXJmbG93WDogXCJhdXRvXCIgfX0+XG4gICAgICAgICAgICAgIHt0YWJzLm1hcCh0YWIgPT4gKFxuICAgICAgICAgICAgICAgIDxidXR0b24ga2V5PXt0YWIuaWR9IG9uQ2xpY2s9eygpID0+IHNldEFjdGl2ZVRhYih0YWIuaWQpfSBzdHlsZT17e1xuICAgICAgICAgICAgICAgICAgYmFja2dyb3VuZDogXCJub25lXCIsIGJvcmRlcjogXCJub25lXCIsIGN1cnNvcjogXCJwb2ludGVyXCIsXG4gICAgICAgICAgICAgICAgICBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxMSxcbiAgICAgICAgICAgICAgICAgIGNvbG9yOiBhY3RpdmVUYWIgPT09IHRhYi5pZCA/IFwiI2ZmZlwiIDogXCIjNTU1XCIsXG4gICAgICAgICAgICAgICAgICBwYWRkaW5nOiBcIjEwcHggMTZweFwiLCB3aGl0ZVNwYWNlOiBcIm5vd3JhcFwiLFxuICAgICAgICAgICAgICAgICAgYm9yZGVyQm90dG9tOiBhY3RpdmVUYWIgPT09IHRhYi5pZCA/IFwiMnB4IHNvbGlkICNjMTM4MmFcIiA6IFwiMnB4IHNvbGlkIHRyYW5zcGFyZW50XCIsXG4gICAgICAgICAgICAgICAgICB0cmFuc2l0aW9uOiBcImFsbCAwLjJzXCIsXG4gICAgICAgICAgICAgICAgfX0+e3RhYi5sYWJlbH08L2J1dHRvbj5cbiAgICAgICAgICAgICAgKSl9XG4gICAgICAgICAgICA8L2Rpdj5cblxuICAgICAgICAgICAgey8qIENhbGN1bGF0b3IgKi99XG4gICAgICAgICAgICB7YWN0aXZlVGFiID09PSBcImNhbGN1bGF0b3JcIiAmJiAoXG4gICAgICAgICAgICAgIDxkaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJjYWxjLWdyaWRcIiBzdHlsZT17eyBkaXNwbGF5OiBcImdyaWRcIiwgZ3JpZFRlbXBsYXRlQ29sdW1uczogXCIxZnIgMWZyXCIsIGdhcDogNDAgfX0+XG4gICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IG1pbldpZHRoOiAwIH19PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDEwLCBsZXR0ZXJTcGFjaW5nOiBcIjAuMmVtXCIsIGNvbG9yOiBcIiM1NTVcIiwgdGV4dFRyYW5zZm9ybTogXCJ1cHBlcmNhc2VcIiwgbWFyZ2luQm90dG9tOiAxNiB9fT5BZGp1c3QgQXNzdW1wdGlvbnM8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAge3NsaWRlckNvbmZpZy5tYXAoY29uZmlnID0+IChcbiAgICAgICAgICAgICAgICAgICAgICA8U2xpZGVyIGtleT17Y29uZmlnLmtleX0gY29uZmlnPXtjb25maWd9IHZhbHVlPXtpbnB1dHNbY29uZmlnLmtleV19IG9uQ2hhbmdlPXtoYW5kbGVDaGFuZ2V9IC8+XG4gICAgICAgICAgICAgICAgICAgICkpfVxuICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIG9uQ2xpY2s9eygpID0+IHNldElucHV0cyhkZWZhdWx0SW5wdXRzKX0gc3R5bGU9e3tcbiAgICAgICAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kOiBcInJnYmEoMjU1LDI1NSwyNTUsMC4wNSlcIiwgYm9yZGVyOiBcIjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LDAuMSlcIixcbiAgICAgICAgICAgICAgICAgICAgICBjb2xvcjogXCIjNjY2XCIsIGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDEwLFxuICAgICAgICAgICAgICAgICAgICAgIHBhZGRpbmc6IFwiNnB4IDE0cHhcIiwgY3Vyc29yOiBcInBvaW50ZXJcIiwgYm9yZGVyUmFkaXVzOiAzLCBtYXJnaW5Ub3A6IDgsXG4gICAgICAgICAgICAgICAgICAgIH19PlJlc2V0IHRvIGRlZmF1bHRzPC9idXR0b24+XG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgbWluV2lkdGg6IDAgfX0+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTAsIGxldHRlclNwYWNpbmc6IFwiMC4yZW1cIiwgY29sb3I6IFwiIzU1NVwiLCB0ZXh0VHJhbnNmb3JtOiBcInVwcGVyY2FzZVwiLCBtYXJnaW5Cb3R0b206IDE2IH19PkJlY2tlciBNb2RlbCBPdXRwdXQ8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBiYWNrZ3JvdW5kOiBcInJnYmEoMTkzLDU2LDQyLDAuMDYpXCIsIGJvcmRlcjogXCIxcHggc29saWQgcmdiYSgxOTMsNTYsNDIsMC4xNSlcIiwgYm9yZGVyUmFkaXVzOiA2LCBwYWRkaW5nOiAyOCwgdGV4dEFsaWduOiBcImNlbnRlclwiLCBtYXJnaW5Cb3R0b206IDI0IH19PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTAsIGNvbG9yOiBcIiM4ODhcIiwgbGV0dGVyU3BhY2luZzogXCIwLjE1ZW1cIiwgdGV4dFRyYW5zZm9ybTogXCJ1cHBlcmNhc2VcIiwgbWFyZ2luQm90dG9tOiA4IH19PkJlbmVmaXQtdG8tQ29zdCBSYXRpbzwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInSW5zdHJ1bWVudCBTZXJpZicsIHNlcmlmXCIsIGZvbnRTaXplOiByYXRpbyA+IDk5ID8gNjQgOiA4MCwgZm9udFdlaWdodDogNDAwLCBjb2xvcjogdmVyZGljdENvbG9yLCBsaW5lSGVpZ2h0OiAxLCBtYXJnaW5Cb3R0b206IDQsIHRyYW5zaXRpb246IFwidHJhbnNmb3JtIDAuM3NcIiwgdHJhbnNmb3JtOiBhbmltYXRlUmF0aW8gPyBcInNjYWxlKDEuMDUpXCIgOiBcInNjYWxlKDEpXCIgfX0+XG4gICAgICAgICAgICAgICAgICAgICAgICB7cmF0aW8gPiA5OTkgPyBcIjk5OStcIiA6IHJlc3VsdC5yYXRpb308c3BhbiBzdHlsZT17eyBmb250U2l6ZTogMjgsIGNvbG9yOiBcIiM2NjZcIiB9fT46MTwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDExLCBmb250V2VpZ2h0OiA3MDAsIGNvbG9yOiB2ZXJkaWN0Q29sb3IsIGxldHRlclNwYWNpbmc6IFwiMC4xNWVtXCIsIG1hcmdpbkJvdHRvbTogOCB9fT57dmVyZGljdFRleHR9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidPdXRmaXQnLCBzYW5zLXNlcmlmXCIsIGZvbnRTaXplOiAxMiwgY29sb3I6IFwiIzc3N1wiLCBsaW5lSGVpZ2h0OiAxLjUsIG1heFdpZHRoOiAzMjAsIG1hcmdpbjogXCIwIGF1dG9cIiB9fT57dmVyZGljdFN1Yn08L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZGlzcGxheTogXCJncmlkXCIsIGdyaWRUZW1wbGF0ZUNvbHVtbnM6IFwiMWZyIDFmclwiLCBnYXA6IDEyLCBtYXJnaW5Cb3R0b206IDI0IH19PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgYmFja2dyb3VuZDogXCJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpXCIsIGJvcmRlclJhZGl1czogNCwgcGFkZGluZzogMTYgfX0+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDksIGNvbG9yOiBcIiM2NjZcIiwgdGV4dFRyYW5zZm9ybTogXCJ1cHBlcmNhc2VcIiB9fT5HYWluIHBlciB0aGVmdDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAyNCwgZm9udFdlaWdodDogNzAwLCBjb2xvcjogXCIjZmZmXCIsIG1hcmdpblRvcDogNCB9fT4ke2lucHV0cy50aGVmdFZhbHVlfTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgYmFja2dyb3VuZDogXCJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpXCIsIGJvcmRlclJhZGl1czogNCwgcGFkZGluZzogMTYgfX0+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDksIGNvbG9yOiBcIiM2NjZcIiwgdGV4dFRyYW5zZm9ybTogXCJ1cHBlcmNhc2VcIiB9fT5FeHBlY3RlZCBwZW5hbHR5PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDI0LCBmb250V2VpZ2h0OiA3MDAsIGNvbG9yOiB2ZXJkaWN0Q29sb3IsIG1hcmdpblRvcDogNCB9fT4ke3Jlc3VsdC5leHBlY3RlZFBlbmFsdHl9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGJhY2tncm91bmQ6IFwicmdiYSgyNTUsMjU1LDI1NSwwLjAyKVwiLCBib3JkZXJSYWRpdXM6IDQsIHBhZGRpbmc6IDE2LCBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxMCwgY29sb3I6IFwiIzU1NVwiLCBsaW5lSGVpZ2h0OiAyLCBib3JkZXJMZWZ0OiBcIjJweCBzb2xpZCByZ2JhKDE5Myw1Niw0MiwwLjMpXCIgfX0+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBjb2xvcjogXCIjODg4XCIsIG1hcmdpbkJvdHRvbTogNCB9fT5FKHBlbmFsdHkpID0gUChkZXRlY3QpIHggUChyZXBvcnQpIHggUChjbGVhcikgeCBQKGNvbnZpY3QpIHggUChzZW50ZW5jZSkgeCBGaW5lPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBjb2xvcjogXCIjYmJiXCIgfX0+PSB7aW5wdXRzLmRldGVjdFJhdGV9IHgge2lucHV0cy5yZXBvcnRSYXRlfSB4IHtpbnB1dHMuY2xlYXJhbmNlUmF0ZX0geCB7aW5wdXRzLmNvbnZpY3Rpb25SYXRlfSB4IHtpbnB1dHMuc2VudGVuY2VSYXRlfSB4ICR7aW5wdXRzLmF2Z0ZpbmV9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBjb2xvcjogXCIjYzEzODJhXCIsIGZvbnRXZWlnaHQ6IDcwMCB9fT49ICR7cmVzdWx0LmV4cGVjdGVkUGVuYWx0eX0gZXhwZWN0ZWQgY29zdCBwZXIgdGhlZnQ8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgbWFyZ2luVG9wOiAyNCwgcGFkZGluZzogXCIxNnB4IDIwcHhcIiwgYmFja2dyb3VuZDogXCJyZ2JhKDE5Myw1Niw0MiwwLjA0KVwiLCBib3JkZXJSYWRpdXM6IDQsIGJvcmRlcjogXCIxcHggc29saWQgcmdiYSgxOTMsNTYsNDIsMC4xKVwiIH19PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInSW5zdHJ1bWVudCBTZXJpZicsIHNlcmlmXCIsIGZvbnRTaXplOiAxNSwgZm9udFN0eWxlOiBcIml0YWxpY1wiLCBjb2xvcjogXCIjY2NjXCIsIGxpbmVIZWlnaHQ6IDEuNiB9fT5cbiAgICAgICAgICAgICAgICAgICAgICAgIFwiQSByYXRpb25hbCBhZ2VudCBzdGVhbHMgd2hlbiB0aGUgZXhwZWN0ZWQgYmVuZWZpdCBleGNlZWRzIHRoZSBleHBlY3RlZCBjb3N0LiBUaGUgcXVlc3Rpb24gaXMgbm90IHdoeSBwZW9wbGUgc3RlYWwgYXQgc2VsZi1jaGVja291dC4gVGhlIHF1ZXN0aW9uIGlzIHdoeSBhbnlvbmUgcGF5cy5cIlxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogOSwgY29sb3I6IFwiIzU1NVwiLCBtYXJnaW5Ub3A6IDggfX0+QWZ0ZXIgR2FyeSBCZWNrZXIsIFwiQ3JpbWUgYW5kIFB1bmlzaG1lbnQ6IEFuIEVjb25vbWljIEFwcHJvYWNoXCIgKDE5NjgpPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgKX1cblxuICAgICAgICAgICAgey8qIFdhdGVyZmFsbCAqL31cbiAgICAgICAgICAgIHthY3RpdmVUYWIgPT09IFwid2F0ZXJmYWxsXCIgJiYgKFxuICAgICAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgbWFyZ2luQm90dG9tOiAyNCB9fT5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInSW5zdHJ1bWVudCBTZXJpZicsIHNlcmlmXCIsIGZvbnRTaXplOiAyNCwgY29sb3I6IFwiI2ZmZlwiLCBtYXJnaW5Cb3R0b206IDggfX0+VGhlIEVuZm9yY2VtZW50IEZ1bm5lbDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPHAgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTQsIGNvbG9yOiBcIiM4ODhcIiwgbGluZUhlaWdodDogMS42LCBtYXJnaW46IDAgfX0+XG4gICAgICAgICAgICAgICAgICAgIFdoYXQgaGFwcGVucyB0byB7aW5wdXRzLnRoZWZ0cy50b0xvY2FsZVN0cmluZygpfSBzZWxmLWNoZWNrb3V0IHRoZWZ0cyBhcyB0aGV5IHBhc3MgdGhyb3VnaCB0aGUgY3JpbWluYWwganVzdGljZSBzeXN0ZW0uIEVhY2ggc3RhZ2UgZmlsdGVycyBvdXQgdGhlIHZhc3QgbWFqb3JpdHkgb2YgaW5jaWRlbnRzLlxuICAgICAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgbWFyZ2luQm90dG9tOiAzMiB9fT5cbiAgICAgICAgICAgICAgICAgIHtyZXN1bHQuc3RlcHMubWFwKChzdGVwLCBpKSA9PiAoPFdhdGVyZmFsbEJhciBrZXk9e2l9IHN0ZXA9e3N0ZXB9IGluZGV4PXtpfSBtYXhWYWx1ZT17aW5wdXRzLnRoZWZ0c30gLz4pKX1cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInN0YXRzLWdyaWRcIiBzdHlsZT17eyBkaXNwbGF5OiBcImdyaWRcIiwgZ3JpZFRlbXBsYXRlQ29sdW1uczogXCJyZXBlYXQoMywgMWZyKVwiLCBnYXA6IDE2LCBtYXJnaW5Cb3R0b206IDMyIH19PlxuICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBiYWNrZ3JvdW5kOiBcInJnYmEoMjU1LDI1NSwyNTUsMC4wMylcIiwgYm9yZGVyUmFkaXVzOiA0LCBwYWRkaW5nOiAyMCwgdGV4dEFsaWduOiBcImNlbnRlclwiIH19PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDMyLCBmb250V2VpZ2h0OiA3MDAsIGNvbG9yOiBcIiNjMTM4MmFcIiB9fT57cmVzdWx0LnN0ZXBzW3Jlc3VsdC5zdGVwcy5sZW5ndGggLSAxXS5wY3QudG9GaXhlZCgyKX0lPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTEsIGNvbG9yOiBcIiM2NjZcIiwgbWFyZ2luVG9wOiA0IH19Pm9mIHRoZWZ0cyByZWFjaCBzZW50ZW5jaW5nPC9kaXY+XG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgYmFja2dyb3VuZDogXCJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpXCIsIGJvcmRlclJhZGl1czogNCwgcGFkZGluZzogMjAsIHRleHRBbGlnbjogXCJjZW50ZXJcIiB9fT5cbiAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAzMiwgZm9udFdlaWdodDogNzAwLCBjb2xvcjogXCIjYzE4NzNiXCIgfX0+JHtyZXN1bHQuZXhwZWN0ZWRQZW5hbHR5fTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ091dGZpdCcsIHNhbnMtc2VyaWZcIiwgZm9udFNpemU6IDExLCBjb2xvcjogXCIjNjY2XCIsIG1hcmdpblRvcDogNCB9fT5leHBlY3RlZCBjb3N0IHBlciB0aGVmdDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGJhY2tncm91bmQ6IFwicmdiYSgyNTUsMjU1LDI1NSwwLjAzKVwiLCBib3JkZXJSYWRpdXM6IDQsIHBhZGRpbmc6IDIwLCB0ZXh0QWxpZ246IFwiY2VudGVyXCIgfX0+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMzIsIGZvbnRXZWlnaHQ6IDcwMCwgY29sb3I6IFwiI2ZmZlwiIH19PnsoaW5wdXRzLnRoZWZ0cyAtIHJlc3VsdC5zZW50ZW5jZWQpLnRvTG9jYWxlU3RyaW5nKCl9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTEsIGNvbG9yOiBcIiM2NjZcIiwgbWFyZ2luVG9wOiA0IH19Pm9mIHtpbnB1dHMudGhlZnRzLnRvTG9jYWxlU3RyaW5nKCl9IGZhY2UgemVybyBjb25zZXF1ZW5jZXM8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgcGFkZGluZzogXCIyMHB4IDI0cHhcIiwgYmFja2dyb3VuZDogXCJyZ2JhKDI1NSwyNTUsMjU1LDAuMDIpXCIsIGJvcmRlclJhZGl1czogNCwgYm9yZGVyTGVmdDogXCIzcHggc29saWQgI2MxMzgyYVwiIH19PlxuICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidJbnN0cnVtZW50IFNlcmlmJywgc2VyaWZcIiwgZm9udFNpemU6IDE2LCBmb250U3R5bGU6IFwiaXRhbGljXCIsIGNvbG9yOiBcIiNjY2NcIiwgbGluZUhlaWdodDogMS42LCBtYXJnaW5Cb3R0b206IDggfX0+XG4gICAgICAgICAgICAgICAgICAgIEJlY2tlcidzIGtleSBpbnNpZ2h0OiByYWlzaW5nIGZpbmVzIChmKSB3aXRob3V0IHJhaXNpbmcgZGV0ZWN0aW9uIHByb2JhYmlsaXR5IChwKSBpcyBmdXRpbGUuIElmIHAgYXBwcm9hY2hlcyB6ZXJvLCBubyBmaW5pdGUgZiBjYW4gZGV0ZXIuXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTMsIGNvbG9yOiBcIiM4ODhcIiwgbGluZUhlaWdodDogMS42IH19PlxuICAgICAgICAgICAgICAgICAgICBSZXRhaWxlcnMgY2hvc2UgdG8gbWluaW1pemUgcCAob25lIGF0dGVuZGFudCBmb3IgNi0xMCBtYWNoaW5lcywgbm8gY29uZnJvbnRhdGlvbiBwb2xpY2llcykgd2hpbGUgcmVseWluZyBvbiBmIChjaXZpbCByZWNvdmVyeSBsZXR0ZXJzLCBjcmltaW5hbCBwZW5hbHRpZXMpLiBCZWNrZXIgcHJlZGljdGVkIGV4YWN0bHkgdGhpcyBvdXRjb21lIGluIDE5NjguXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICApfVxuXG4gICAgICAgICAgICB7LyogR2xvYmFsICovfVxuICAgICAgICAgICAge2FjdGl2ZVRhYiA9PT0gXCJnbG9iYWxcIiAmJiAoXG4gICAgICAgICAgICAgIDxkaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBtYXJnaW5Cb3R0b206IDI0IH19PlxuICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidJbnN0cnVtZW50IFNlcmlmJywgc2VyaWZcIiwgZm9udFNpemU6IDI0LCBjb2xvcjogXCIjZmZmXCIsIG1hcmdpbkJvdHRvbTogOCB9fT5UaGUgRXZpZGVuY2UgSXMgTm90IEFtYmlndW91czwvZGl2PlxuICAgICAgICAgICAgICAgICAgPHAgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTQsIGNvbG9yOiBcIiM4ODhcIiwgbGluZUhlaWdodDogMS42LCBtYXJnaW46IDAgfX0+XG4gICAgICAgICAgICAgICAgICAgIFNlbGYtY2hlY2tvdXQgaW5jcmVhc2VzIHRoZWZ0IGluIGV2ZXJ5IGNvdW50cnkgd2hlcmUgaXQncyBiZWVuIGRlcGxveWVkLiBKYXBhbidzIHNocmlua2FnZSByYXRlIGlzIG9uZS1xdWFydGVyIG9mIHRoZSBVLlMuIHJhdGUg4oCUIGFuZCA4MCUgb2YgdGhlaXIgc2hvcGxpZnRpbmcgbm93IG9jY3VycyBhdCBTQ08uXG4gICAgICAgICAgICAgICAgICA8L3A+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBkaXNwbGF5OiBcImdyaWRcIiwgZ2FwOiAxNiwgbWFyZ2luQm90dG9tOiAzMiB9fT5cbiAgICAgICAgICAgICAgICAgIHtjb21wYXJpc29uRGF0YS5tYXAoKHJvdywgaSkgPT4gKFxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGtleT17aX0gY2xhc3NOYW1lPVwiY291bnRyeS1ncmlkXCIgc3R5bGU9e3tcbiAgICAgICAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kOiBcInJnYmEoMjU1LDI1NSwyNTUsMC4wMylcIiwgYm9yZGVyUmFkaXVzOiA2LCBwYWRkaW5nOiAyNCxcbiAgICAgICAgICAgICAgICAgICAgICBkaXNwbGF5OiBcImdyaWRcIiwgZ3JpZFRlbXBsYXRlQ29sdW1uczogXCIxMjBweCAxZnIgMWZyIDFmclwiLCBnYXA6IDIwLCBhbGlnbkl0ZW1zOiBcImNlbnRlclwiLFxuICAgICAgICAgICAgICAgICAgICAgIGJvcmRlckxlZnQ6IGAzcHggc29saWQgJHtpID09PSAwID8gXCIjYzEzODJhXCIgOiBpID09PSAxID8gXCIjYzE4NzNiXCIgOiBcIiNkNGE1NzRcIn1gLFxuICAgICAgICAgICAgICAgICAgICB9fT5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2PjxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInSW5zdHJ1bWVudCBTZXJpZicsIHNlcmlmXCIsIGZvbnRTaXplOiAyMCwgY29sb3I6IFwiI2ZmZlwiIH19Pntyb3cuY291bnRyeX08L2Rpdj48L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiA5LCBjb2xvcjogXCIjNTU1XCIsIHRleHRUcmFuc2Zvcm06IFwidXBwZXJjYXNlXCIgfX0+U2hyaW5rYWdlIFJhdGU8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTgsIGZvbnRXZWlnaHQ6IDcwMCwgY29sb3I6IFwiI2ZmZlwiLCBtYXJnaW5Ub3A6IDIgfX0+e3Jvdy5zaHJpbmtSYXRlfTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IGZvbnRGYW1pbHk6IFwiJ1NwYWNlIE1vbm8nLCBtb25vc3BhY2VcIiwgZm9udFNpemU6IDksIGNvbG9yOiBcIiM1NTVcIiwgdGV4dFRyYW5zZm9ybTogXCJ1cHBlcmNhc2VcIiB9fT5TQ08gVGhlZnQgSW5jcmVhc2U8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTgsIGZvbnRXZWlnaHQ6IDcwMCwgY29sb3I6IFwiI2MxMzgyYVwiLCBtYXJnaW5Ub3A6IDIgfX0+e3Jvdy5zY29JbmNyZWFzZX08L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiA5LCBjb2xvcjogXCIjNTU1XCIsIHRleHRUcmFuc2Zvcm06IFwidXBwZXJjYXNlXCIgfX0+UmVzcG9uc2U8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTMsIGNvbG9yOiBcIiM5OTlcIiwgbWFyZ2luVG9wOiAyIH19Pntyb3cucmVzcG9uc2V9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgKSl9XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxMCwgbGV0dGVyU3BhY2luZzogXCIwLjJlbVwiLCBjb2xvcjogXCIjNTU1XCIsIHRleHRUcmFuc2Zvcm06IFwidXBwZXJjYXNlXCIsIG1hcmdpbkJvdHRvbTogMTIgfX0+QnkgdGhlIE51bWJlcnM8L2Rpdj5cbiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInN0YXRzLWdyaWRcIiBzdHlsZT17eyBkaXNwbGF5OiBcImdyaWRcIiwgZ3JpZFRlbXBsYXRlQ29sdW1uczogXCJyZXBlYXQoMiwgMWZyKVwiLCBnYXA6IDEyLCBtYXJnaW5Cb3R0b206IDMyIH19PlxuICAgICAgICAgICAgICAgICAge1tcbiAgICAgICAgICAgICAgICAgICAgeyBzdGF0OiBcIiQxMTIuMUJcIiwgbGFiZWw6IFwiVS5TLiByZXRhaWwgc2hyaW5rYWdlLCBGWTIwMjIgKE5SRilcIiB9LFxuICAgICAgICAgICAgICAgICAgICB7IHN0YXQ6IFwiMjclXCIsIGxhYmVsOiBcIm9mIEFtZXJpY2FucyBhZG1pdCBpbnRlbnRpb25hbCBTQ08gdGhlZnQgKDIwMjUpXCIgfSxcbiAgICAgICAgICAgICAgICAgICAgeyBzdGF0OiBcIjAlXCIsIGxhYmVsOiBcIm9mIHNocmlua2FnZSBjb3ZlcmVkIGJ5IHN0YW5kYXJkIGluc3VyYW5jZVwiIH0sXG4gICAgICAgICAgICAgICAgICAgIHsgc3RhdDogXCIkMS4yQlwiLCBsYWJlbDogXCJUYXJnZXQncyBhbm51YWwgc2hyaW5rIGxvc3NlcyAoRlkyMDIzKVwiIH0sXG4gICAgICAgICAgICAgICAgICAgIHsgc3RhdDogXCIxMiwwMDBcIiwgbGFiZWw6IFwiRG9sbGFyIEdlbmVyYWwgc3RvcmVzIHN0cmlwcGVkIG9mIFNDT1wiIH0sXG4gICAgICAgICAgICAgICAgICAgIHsgc3RhdDogXCIyOWJwXCIsIGxhYmVsOiBcIkRHIG1hcmdpbiBpbXByb3ZlbWVudCBhZnRlciBTQ08gcmVtb3ZhbFwiIH0sXG4gICAgICAgICAgICAgICAgICAgIHsgc3RhdDogXCIxLjJNXCIsIGxhYmVsOiBcIkNpdmlsIHJlY292ZXJ5IGRlbWFuZCBsZXR0ZXJzL3llYXIgKFBhbG1lciBSZWlmbGVyKVwiIH0sXG4gICAgICAgICAgICAgICAgICAgIHsgc3RhdDogXCI8MTBcIiwgbGFiZWw6IFwiQWN0dWFsIGxhd3N1aXRzIGZpbGVkIHBlciB5ZWFyIChzYW1lIGZpcm0pXCIgfSxcbiAgICAgICAgICAgICAgICAgIF0ubWFwKChpdGVtLCBpKSA9PiAoXG4gICAgICAgICAgICAgICAgICAgIDxkaXYga2V5PXtpfSBzdHlsZT17eyBiYWNrZ3JvdW5kOiBcInJnYmEoMjU1LDI1NSwyNTUsMC4wMylcIiwgYm9yZGVyUmFkaXVzOiA0LCBwYWRkaW5nOiAxNiwgZGlzcGxheTogXCJmbGV4XCIsIGFsaWduSXRlbXM6IFwiYmFzZWxpbmVcIiwgZ2FwOiAxMiB9fT5cbiAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxNiwgZm9udFdlaWdodDogNzAwLCBjb2xvcjogXCIjYzEzODJhXCIsIGZsZXhTaHJpbms6IDAgfX0+e2l0ZW0uc3RhdH08L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgICAgPHNwYW4gc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTIsIGNvbG9yOiBcIiM3NzdcIiB9fT57aXRlbS5sYWJlbH08L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgKSl9XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBwYWRkaW5nOiBcIjIwcHggMjRweFwiLCBiYWNrZ3JvdW5kOiBcInJnYmEoMTkzLDU2LDQyLDAuMDQpXCIsIGJvcmRlclJhZGl1czogNCwgYm9yZGVyOiBcIjFweCBzb2xpZCByZ2JhKDE5Myw1Niw0MiwwLjEyKVwiIH19PlxuICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiAxMCwgY29sb3I6IFwiI2MxMzgyYVwiLCBsZXR0ZXJTcGFjaW5nOiBcIjAuMTVlbVwiLCB0ZXh0VHJhbnNmb3JtOiBcInVwcGVyY2FzZVwiLCBtYXJnaW5Cb3R0b206IDggfX0+VGhlIEluc3VyYW5jZSBHYXA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTQsIGNvbG9yOiBcIiNjY2NcIiwgbGluZUhlaWdodDogMS43IH19PlxuICAgICAgICAgICAgICAgICAgICBTdGFuZGFyZCBjb21tZXJjaWFsIHByb3BlcnR5IGluc3VyYW5jZSBjb3ZlcnMgYnVyZ2xhcnkgYW5kIHJvYmJlcnkg4oCUIG5vdCBzaG9wbGlmdGluZy4gU2hyaW5rYWdlIGlzIGNsYXNzaWZpZWQgYXMgXCJteXN0ZXJpb3VzIGRpc2FwcGVhcmFuY2VcIiBhbmQgZXhwbGljaXRseSBleGNsdWRlZC4gVGhlIGVudGlyZSAkMTEyIGJpbGxpb24gaXMgc2VsZi1pbnN1cmVkLCB1bnJlY292ZXJhYmxlIGxvc3MgcGFzc2VkIHRocm91Z2ggdG8gZXZlcnkgY3VzdG9tZXIgd2hvIHBheXMuXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICApfVxuXG4gICAgICAgICAgICB7LyogVGltZWxpbmUgKi99XG4gICAgICAgICAgICB7YWN0aXZlVGFiID09PSBcInRpbWVsaW5lXCIgJiYgKFxuICAgICAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgbWFyZ2luQm90dG9tOiAyNCB9fT5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInSW5zdHJ1bWVudCBTZXJpZicsIHNlcmlmXCIsIGZvbnRTaXplOiAyNCwgY29sb3I6IFwiI2ZmZlwiLCBtYXJnaW5Cb3R0b206IDggfX0+VGhlIFJlY2tvbmluZzwvZGl2PlxuICAgICAgICAgICAgICAgICAgPHAgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTQsIGNvbG9yOiBcIiM4ODhcIiwgbGluZUhlaWdodDogMS42LCBtYXJnaW46IDAgfX0+XG4gICAgICAgICAgICAgICAgICAgIFJldGFpbGVycyBzcGVudCB0d28gZGVjYWRlcyBidWlsZGluZyBmcmljdGlvbmxlc3MgdGhlZnQgaW5mcmFzdHJ1Y3R1cmUsIHRoZW4gYWN0ZWQgc3VycHJpc2VkIHdoZW4gcGVvcGxlIHVzZWQgaXQuIFRoZSBwdWxsYmFjayBiZWdhbiBpbiAyMDIzLiBCeSBtaWQtMjAyNCwgdGhlIGZvdXIgbGFyZ2VzdCBkaXNjb3VudCBhbmQgbWFzcy1tYXJrZXQgcmV0YWlsZXJzIGhhZCBhbGwgcmVzdHJpY3RlZCBvciByZW1vdmVkIHNlbGYtY2hlY2tvdXQuXG4gICAgICAgICAgICAgICAgICA8L3A+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBwb3NpdGlvbjogXCJyZWxhdGl2ZVwiLCBwYWRkaW5nTGVmdDogMzIsIG1hcmdpbkJvdHRvbTogNDAgfX0+XG4gICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IHBvc2l0aW9uOiBcImFic29sdXRlXCIsIGxlZnQ6IDcsIHRvcDogOCwgYm90dG9tOiA4LCB3aWR0aDogMiwgYmFja2dyb3VuZDogXCJsaW5lYXItZ3JhZGllbnQodG8gYm90dG9tLCAjZDRhNTc0LCAjYzE4NzNiLCAjYzEzODJhLCAjNGEwZTBlKVwiIH19IC8+XG4gICAgICAgICAgICAgICAgICB7dGltZWxpbmVEYXRhLm1hcCgoaXRlbSwgaSkgPT4ge1xuICAgICAgICAgICAgICAgICAgICBjb25zdCBkb3RDb2xvciA9IGl0ZW0udHlwZSA9PT0gXCJhZG9wdFwiID8gXCIjZDRhNTc0XCIgOiBpdGVtLnR5cGUgPT09IFwicGVha1wiID8gXCIjYzE4NzNiXCIgOiBpdGVtLnR5cGUgPT09IFwid2FyblwiID8gXCIjYzEzODJhXCIgOiBpdGVtLnR5cGUgPT09IFwicmVzdWx0XCIgPyBcIiMyYThjNGFcIiA6IFwiIzhiMWExYVwiO1xuICAgICAgICAgICAgICAgICAgICByZXR1cm4gKFxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYga2V5PXtpfSBzdHlsZT17eyBkaXNwbGF5OiBcImZsZXhcIiwgZ2FwOiAyMCwgbWFyZ2luQm90dG9tOiAyMCwgYWxpZ25JdGVtczogXCJmbGV4LXN0YXJ0XCIgfX0+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IHdpZHRoOiAxNiwgaGVpZ2h0OiAxNiwgYm9yZGVyUmFkaXVzOiBcIjUwJVwiLCBiYWNrZ3JvdW5kOiBkb3RDb2xvciwgZmxleFNocmluazogMCwgbWFyZ2luVG9wOiAyLCBwb3NpdGlvbjogXCJyZWxhdGl2ZVwiLCB6SW5kZXg6IDEsIGJveFNoYWRvdzogYDAgMCA4cHggJHtkb3RDb2xvcn00MGAgfX0gLz5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogMTIsIGZvbnRXZWlnaHQ6IDcwMCwgY29sb3I6IGRvdENvbG9yIH19PntpdGVtLnllYXJ9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTQsIGNvbG9yOiBcIiNjY2NcIiwgbWFyZ2luVG9wOiAyIH19PntpdGVtLmV2ZW50fTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICk7XG4gICAgICAgICAgICAgICAgICB9KX1cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPXt7IHBhZGRpbmc6IFwiMjRweCAyOHB4XCIsIGJhY2tncm91bmQ6IFwicmdiYSgyNTUsMjU1LDI1NSwwLjAyKVwiLCBib3JkZXJSYWRpdXM6IDQsIGJvcmRlckxlZnQ6IFwiM3B4IHNvbGlkICNjMTM4MmFcIiB9fT5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInSW5zdHJ1bWVudCBTZXJpZicsIHNlcmlmXCIsIGZvbnRTaXplOiAxNiwgZm9udFN0eWxlOiBcIml0YWxpY1wiLCBjb2xvcjogXCIjY2NjXCIsIGxpbmVIZWlnaHQ6IDEuNywgbWFyZ2luQm90dG9tOiAxMiB9fT5cbiAgICAgICAgICAgICAgICAgICAgSW4gZ2FtZSB0aGVvcnksIGluY3JlYXNpbmcgdGhlIHBlbmFsdHkgZm9yIGFuIG9mZmVuc2UgaW4gYSBtaXhlZC1zdHJhdGVneSBlcXVpbGlicml1bSBkb2VzIG5vdCByZWR1Y2UgdGhlIGNyaW1lIHJhdGUuIEl0IGNhdXNlcyB0aGUgZW5mb3JjZXIgdG8gcmVkdWNlIGVuZm9yY2VtZW50IGZyZXF1ZW5jeS4gVGhlIG9ubHkgd2F5IHRvIGNoYW5nZSB0aGUgZXF1aWxpYnJpdW0gaXMgdG8gY2hhbmdlIHRoZSBzdHJ1Y3R1cmUgb2YgdGhlIGdhbWUuXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInT3V0Zml0Jywgc2Fucy1zZXJpZlwiLCBmb250U2l6ZTogMTMsIGNvbG9yOiBcIiM4ODhcIiwgbGluZUhlaWdodDogMS42IH19PlxuICAgICAgICAgICAgICAgICAgICBEb2xsYXIgR2VuZXJhbCB1bmRlcnN0b29kIHRoaXMuIFRoZXkgZGlkbid0IGluY3JlYXNlIHBlbmFsdGllcy4gVGhleSBkaWRuJ3QgYWRkIGNhbWVyYXMuIFRoZXkgcmVtb3ZlZCB0aGUgbWFjaGluZXMuIE1hcmdpbiByZWNvdmVyZWQgd2l0aGluIHR3byBxdWFydGVycy5cbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBmb250RmFtaWx5OiBcIidTcGFjZSBNb25vJywgbW9ub3NwYWNlXCIsIGZvbnRTaXplOiA5LCBjb2xvcjogXCIjNTU1XCIsIG1hcmdpblRvcDogMTIgfX0+XG4gICAgICAgICAgICAgICAgICAgIFRzZWJlbGlzLCBcIlBlbmFsdHkgSGFzIE5vIEltcGFjdCBvbiBDcmltZVwiIOKAlCBBbWVyaWNhbiBQb2xpdGljYWwgU2NpZW5jZSBSZXZpZXcgKDE5OTApXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICApfVxuXG4gICAgICAgICAgICB7LyogRm9vdGVyICovfVxuICAgICAgICAgICAgPGRpdiBzdHlsZT17eyBtYXJnaW5Ub3A6IDU2LCBwYWRkaW5nVG9wOiAyNCwgYm9yZGVyVG9wOiBcIjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LDAuMDYpXCIgfX0+XG4gICAgICAgICAgICAgIDxkaXYgc3R5bGU9e3sgZm9udEZhbWlseTogXCInU3BhY2UgTW9ubycsIG1vbm9zcGFjZVwiLCBmb250U2l6ZTogOSwgY29sb3I6IFwiIzQ0NFwiLCBsaW5lSGVpZ2h0OiAyIH19PlxuICAgICAgICAgICAgICAgIFNvdXJjZXM6IEJlY2tlciAoMTk2OCksIFRzZWJlbGlzICgxOTkwKSwgRUNSL0JlY2sgKDIwMTgsIDIwMjIpLCBOUkYgTmF0aW9uYWwgUmV0YWlsIFNlY3VyaXR5IFN1cnZleSxcbiAgICAgICAgICAgICAgICBGQkkgVUNSICgyMDE5LTIwMjQpLCBNYW5oYXR0YW4gREEgRGFzaGJvYXJkLCBCSlMvTkNWUywgTGVuZGluZ1RyZWUgKDIwMjUpLCBUYXJnZXQvRG9sbGFyIEdlbmVyYWwgU0VDIGZpbGluZ3MuXG4gICAgICAgICAgICAgICAgPGJyIC8+SW50ZXJhY3RpdmUgbW9kZWwgZm9yIGVkdWNhdGlvbmFsIHB1cnBvc2VzLiBOb3QgaW52ZXN0bWVudCBhZHZpY2UuXG4gICAgICAgICAgICAgICAgPGJyIC8+PGJyIC8+XG4gICAgICAgICAgICAgICAgPGEgaHJlZj1cImh0dHBzOi8vemtlc29sdXRpb25zLnN1YnN0YWNrLmNvbVwiIHN0eWxlPXt7IGNvbG9yOiBcIiM1NTVcIiwgdGV4dERlY29yYXRpb246IFwibm9uZVwiIH19PnprZXNvbHV0aW9ucy5zdWJzdGFjay5jb208L2E+XG4gICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvZGl2PlxuICAgICAgKTtcbiAgICB9XG5cbiAgICBSZWFjdERPTS5jcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwicm9vdFwiKSkucmVuZGVyKDxBcHAgLz4pO1xuICAiXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7Ozs7O0FBQ0ksSUFBQUEsTUFBQSxHQUFnQ0MsS0FBSztFQUE3QkMsUUFBUSxHQUFBRixNQUFBLENBQVJFLFFBQVE7RUFBRUMsU0FBUyxHQUFBSCxNQUFBLENBQVRHLFNBQVM7QUFFM0IsSUFBTUMsU0FBUyxHQUFHLFNBQVpBLFNBQVNBLENBQUlDLE1BQU0sRUFBSztFQUM1QixJQUFRQyxNQUFNLEdBQStGRCxNQUFNLENBQTNHQyxNQUFNO0lBQUVDLFVBQVUsR0FBbUZGLE1BQU0sQ0FBbkdFLFVBQVU7SUFBRUMsVUFBVSxHQUF1RUgsTUFBTSxDQUF2RkcsVUFBVTtJQUFFQyxhQUFhLEdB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</script></head>
+<body>
+  <div id="root"><div style="background: rgb(10, 10, 10); color: rgb(224, 224, 224); min-height: 100vh; font-family: Outfit, sans-serif; position: relative; overflow: hidden;"><div style="position: fixed; inset: 0px; background-image: url(&quot;data:image/svg+xml,%3Csvg viewBox=&#39;0 0 256 256&#39; xmlns=&#39;http://www.w3.org/2000/svg&#39;%3E%3Cfilter id=&#39;noise&#39;%3E%3CfeTurbulence type=&#39;fractalNoise&#39; baseFrequency=&#39;0.9&#39; numOctaves=&#39;4&#39; stitchTiles=&#39;stitch&#39;/%3E%3C/filter%3E%3Crect width=&#39;100%25&#39; height=&#39;100%25&#39; filter=&#39;url(%23noise)&#39; opacity=&#39;0.03&#39;/%3E%3C/svg%3E&quot;); pointer-events: none; z-index: 0;"></div><div style="position: relative; z-index: 1; max-width: 820px; margin: 0px auto; padding: 40px 24px 80px;"><div style="margin-bottom: 48px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 32px;"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; letter-spacing: 0.3em; color: rgb(193, 56, 42); text-transform: uppercase; margin-bottom: 12px;">ZKE Solutions · Applied Economics</div><h1 style="font-family: &quot;Instrument Serif&quot;, serif; font-size: clamp(36px, 6vw, 56px); font-weight: 400; line-height: 1.05; margin: 0px 0px 16px; color: rgb(255, 255, 255);">The Rational Shoplifter</h1><p style="font-family: &quot;Instrument Serif&quot;, serif; font-size: clamp(18px, 3vw, 24px); font-style: italic; color: rgb(153, 153, 153); line-height: 1.4; margin: 0px; max-width: 600px;">Why self-checkout theft is the predictable equilibrium of a system retailers chose to build</p><div style="display: flex; gap: 24px; margin-top: 20px; font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; color: rgb(85, 85, 85); flex-wrap: wrap;"><span>Becker (1968)</span><span>·</span><span>Tsebelis (1990)</span><span>·</span><span>ECR / Beck (2018, 2022)</span></div></div><div style="display: flex; gap: 0px; margin-bottom: 36px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); overflow-x: auto;"><button style="background: none; border-top: none; border-right: none; border-bottom: 2px solid rgb(193, 56, 42); border-left: none; border-image: initial; cursor: pointer; font-family: &quot;Space Mono&quot;, monospace; font-size: 11px; color: rgb(255, 255, 255); padding: 10px 16px; white-space: nowrap; transition: 0.2s;">The Calculator</button><button style="background: none; border-top: none; border-right: none; border-bottom: 2px solid transparent; border-left: none; border-image: initial; cursor: pointer; font-family: &quot;Space Mono&quot;, monospace; font-size: 11px; color: rgb(85, 85, 85); padding: 10px 16px; white-space: nowrap; transition: 0.2s;">The Funnel</button><button style="background: none; border-top: none; border-right: none; border-bottom: 2px solid transparent; border-left: none; border-image: initial; cursor: pointer; font-family: &quot;Space Mono&quot;, monospace; font-size: 11px; color: rgb(85, 85, 85); padding: 10px 16px; white-space: nowrap; transition: 0.2s;">Global View</button><button style="background: none; border-top: none; border-right: none; border-bottom: 2px solid transparent; border-left: none; border-image: initial; cursor: pointer; font-family: &quot;Space Mono&quot;, monospace; font-size: 11px; color: rgb(85, 85, 85); padding: 10px 16px; white-space: nowrap; transition: 0.2s;">The Reckoning</button></div><div><div class="calc-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;"><div style="min-width: 0px;"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; letter-spacing: 0.2em; color: rgb(85, 85, 85); text-transform: uppercase; margin-bottom: 16px;">Adjust Assumptions</div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Average Theft Value</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">$30</span></div><input type="range" min="5" max="200" step="5" value="30"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">NRF avg: $125; typical SCO: $20-50</div></div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Store Detection Rate</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">2.0%</span></div><input type="range" min="0.005" max="0.15" step="0.005" value="0.02"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">Industry: ~2% (Capital One Shopping)</div></div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Reported to Police</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">50.0%</span></div><input type="range" min="0.1" max="0.9" step="0.05" value="0.5"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">BJS/NCVS: ~25% of larceny reported</div></div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Police Clearance Rate</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">17.0%</span></div><input type="range" min="0.05" max="0.3" step="0.01" value="0.17"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">FBI UCR 2024: 17.3% larceny-theft</div></div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Conviction Rate</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">57.0%</span></div><input type="range" min="0.2" max="0.95" step="0.05" value="0.57"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">Manhattan DA: 94% (2018) to 57% (2023)</div></div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Sentenced (of convicted)</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">42.0%</span></div><input type="range" min="0.2" max="0.8" step="0.05" value="0.42"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">Short-term sentences collapsed post-2020</div></div><div style="margin-bottom: 20px;"><div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;"><span style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 500; color: rgb(176, 176, 176);">Average Fine / Penalty</span><span style="font-family: &quot;Space Mono&quot;, monospace; font-size: 16px; font-weight: 700; color: rgb(255, 255, 255);">$350</span></div><input type="range" min="100" max="1000" step="50" value="350"><div style="font-family: Outfit, sans-serif; font-size: 10px; color: rgb(102, 102, 102); margin-top: 2px; font-style: italic;">Civil recovery demand: $200-$500</div></div><button style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: rgb(102, 102, 102); font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; padding: 6px 14px; cursor: pointer; border-radius: 3px; margin-top: 8px;">Reset to defaults</button></div><div style="min-width: 0px;"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; letter-spacing: 0.2em; color: rgb(85, 85, 85); text-transform: uppercase; margin-bottom: 16px;">Becker Model Output</div><div style="background: rgba(193, 56, 42, 0.06); border: 1px solid rgba(193, 56, 42, 0.15); border-radius: 6px; padding: 28px; text-align: center; margin-bottom: 24px;"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; color: rgb(136, 136, 136); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px;">Benefit-to-Cost Ratio</div><div style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 64px; font-weight: 400; color: rgb(193, 56, 42); line-height: 1; margin-bottom: 4px; transition: transform 0.3s; transform: scale(1);">211<span style="font-size: 28px; color: rgb(102, 102, 102);">:1</span></div><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 11px; font-weight: 700; color: rgb(193, 56, 42); letter-spacing: 0.15em; margin-bottom: 8px;">OVERWHELMINGLY RATIONAL</div><div style="font-family: Outfit, sans-serif; font-size: 12px; color: rgb(119, 119, 119); line-height: 1.5; max-width: 320px; margin: 0px auto;">Becker's model predicts widespread theft under these conditions. The expected penalty is negligible relative to the gain.</div></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;"><div style="background: rgba(255, 255, 255, 0.03); border-radius: 4px; padding: 16px;"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 9px; color: rgb(102, 102, 102); text-transform: uppercase;">Gain per theft</div><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 24px; font-weight: 700; color: rgb(255, 255, 255); margin-top: 4px;">$30</div></div><div style="background: rgba(255, 255, 255, 0.03); border-radius: 4px; padding: 16px;"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 9px; color: rgb(102, 102, 102); text-transform: uppercase;">Expected penalty</div><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 24px; font-weight: 700; color: rgb(193, 56, 42); margin-top: 4px;">$0.14</div></div></div><div style="background: rgba(255, 255, 255, 0.02); border-radius: 4px; padding: 16px; font-family: &quot;Space Mono&quot;, monospace; font-size: 10px; color: rgb(85, 85, 85); line-height: 2; border-left: 2px solid rgba(193, 56, 42, 0.3);"><div style="color: rgb(136, 136, 136); margin-bottom: 4px;">E(penalty) = P(detect) x P(report) x P(clear) x P(convict) x P(sentence) x Fine</div><div style="color: rgb(187, 187, 187);">= 0.02 x 0.5 x 0.17 x 0.57 x 0.42 x $350</div><div style="color: rgb(193, 56, 42); font-weight: 700;">= $0.14 expected cost per theft</div></div><div style="margin-top: 24px; padding: 16px 20px; background: rgba(193, 56, 42, 0.04); border-radius: 4px; border: 1px solid rgba(193, 56, 42, 0.1);"><div style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 15px; font-style: italic; color: rgb(204, 204, 204); line-height: 1.6;">"A rational agent steals when the expected benefit exceeds the expected cost. The question is not why people steal at self-checkout. The question is why anyone pays."</div><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 9px; color: rgb(85, 85, 85); margin-top: 8px;">After Gary Becker, "Crime and Punishment: An Economic Approach" (1968)</div></div></div></div></div><div style="margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.06);"><div style="font-family: &quot;Space Mono&quot;, monospace; font-size: 9px; color: rgb(68, 68, 68); line-height: 2;">Sources: Becker (1968), Tsebelis (1990), ECR/Beck (2018, 2022), NRF National Retail Security Survey, FBI UCR (2019-2024), Manhattan DA Dashboard, BJS/NCVS, LendingTree (2025), Target/Dollar General SEC filings.<br>Interactive model for educational purposes. Not investment advice.<br><br><a href="https://zkesolutions.substack.com/" style="color: rgb(85, 85, 85); text-decoration: none;">zkesolutions.substack.com</a></div></div></div></div></div>
+  <script src="./The Rational Shoplifter _ ZKE Solutions_files/react.production.min.js.download"></script>
+  <script src="./The Rational Shoplifter _ ZKE Solutions_files/react-dom.production.min.js.download"></script>
+  <script src="./The Rational Shoplifter _ ZKE Solutions_files/babel.min.js.download"></script>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const waterfall = (inputs) => {
+      const { thefts, detectRate, reportRate, clearanceRate, convictionRate, sentenceRate, avgFine, theftValue } = inputs;
+      const detected = Math.round(thefts * detectRate);
+      const reported = Math.round(detected * reportRate);
+      const cleared = Math.round(reported * clearanceRate);
+      const convicted = Math.round(cleared * convictionRate);
+      const sentenced = Math.round(convicted * sentenceRate);
+      const expectedPenalty = theftValue * detectRate * reportRate * clearanceRate * convictionRate * sentenceRate * avgFine / theftValue;
+      const ratio = theftValue / expectedPenalty;
+      return { detected, reported, cleared, convicted, sentenced, expectedPenalty: expectedPenalty.toFixed(2), ratio: ratio.toFixed(0), steps: [
+        { label: "Thefts", value: thefts, pct: 100 },
+        { label: "Detected", value: detected, pct: (detected / thefts * 100) },
+        { label: "Reported to Police", value: reported, pct: (reported / thefts * 100) },
+        { label: "Cleared (Arrest)", value: cleared, pct: (cleared / thefts * 100) },
+        { label: "Convicted", value: convicted, pct: (convicted / thefts * 100) },
+        { label: "Sentenced", value: sentenced, pct: (sentenced / thefts * 100) },
+      ]};
+    };
+
+    const defaultInputs = {
+      theftValue: 30, detectRate: 0.02, reportRate: 0.50,
+      clearanceRate: 0.17, convictionRate: 0.57, sentenceRate: 0.42,
+      avgFine: 350, thefts: 1000,
+    };
+
+    const sliderConfig = [
+      { key: "theftValue", label: "Average Theft Value", min: 5, max: 200, step: 5, prefix: "$", suffix: "", source: "NRF avg: $125; typical SCO: $20-50" },
+      { key: "detectRate", label: "Store Detection Rate", min: 0.005, max: 0.15, step: 0.005, prefix: "", suffix: "%", mult: 100, source: "Industry: ~2% (Capital One Shopping)" },
+      { key: "reportRate", label: "Reported to Police", min: 0.10, max: 0.90, step: 0.05, prefix: "", suffix: "%", mult: 100, source: "BJS/NCVS: ~25% of larceny reported" },
+      { key: "clearanceRate", label: "Police Clearance Rate", min: 0.05, max: 0.30, step: 0.01, prefix: "", suffix: "%", mult: 100, source: "FBI UCR 2024: 17.3% larceny-theft" },
+      { key: "convictionRate", label: "Conviction Rate", min: 0.20, max: 0.95, step: 0.05, prefix: "", suffix: "%", mult: 100, source: "Manhattan DA: 94% (2018) to 57% (2023)" },
+      { key: "sentenceRate", label: "Sentenced (of convicted)", min: 0.20, max: 0.80, step: 0.05, prefix: "", suffix: "%", mult: 100, source: "Short-term sentences collapsed post-2020" },
+      { key: "avgFine", label: "Average Fine / Penalty", min: 100, max: 1000, step: 50, prefix: "$", suffix: "", source: "Civil recovery demand: $200-$500" },
+    ];
+
+    const comparisonData = [
+      { country: "United States", shrinkRate: "1.6%", scoIncrease: "2.7-4x", response: "Mass SCO pullbacks" },
+      { country: "United Kingdom", shrinkRate: "1.7%", scoIncrease: "52% higher", response: "Body cams, facial recognition" },
+      { country: "Japan", shrinkRate: "0.42%", scoIncrease: "80% of theft at SCO", response: "AI monitors, data sharing" },
+    ];
+
+    const timelineData = [
+      { year: "2003", event: "First SCO deployed at scale", type: "adopt" },
+      { year: "2018", event: "16% of grocery transactions", type: "adopt" },
+      { year: "2020", event: "COVID contactless surge — 23%", type: "peak" },
+      { year: "2021", event: "30% of transactions; 96% of retailers offer SCO", type: "peak" },
+      { year: "2022", event: "Target: $700-800M shrink losses", type: "warn" },
+      { year: "2023", event: "Target: $1.2B shrink; Booths UK removes from 26/28 stores", type: "pullback" },
+      { year: "2024 Mar", event: "Dollar General: 3-pronged pullback announced", type: "pullback" },
+      { year: "2024 May", event: "Dollar General: 12,000 stores stripped of SCO", type: "pullback" },
+      { year: "2024", event: "Target: 10-item cap at ~2,000 stores", type: "pullback" },
+      { year: "2024", event: "Five Below: phasing out SCO almost entirely", type: "pullback" },
+      { year: "2024 Q3", event: "Dollar General: 29bp margin improvement — shrink falls", type: "result" },
+    ];
+
+    function Slider({ config, value, onChange }) {
+      const displayValue = config.mult ? (value * config.mult).toFixed(1) : value;
+      return (
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
+            <span style={{ fontFamily: "'Outfit', sans-serif", fontSize: 13, fontWeight: 500, color: "#b0b0b0" }}>{config.label}</span>
+            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: "#fff" }}>
+              {config.prefix}{displayValue}{config.suffix}
+            </span>
+          </div>
+          <input type="range" min={config.min} max={config.max} step={config.step} value={value}
+            onChange={(e) => onChange(config.key, parseFloat(e.target.value))} />
+          <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 10, color: "#666", marginTop: 2, fontStyle: "italic" }}>{config.source}</div>
+        </div>
+      );
+    }
+
+    function WaterfallBar({ step, index, maxValue }) {
+      const width = Math.max((step.value / maxValue) * 100, 0.5);
+      const colors = ["#ffffff", "#d4a574", "#c1873b", "#c1382a", "#8b1a1a", "#4a0e0e"];
+      return (
+        <div style={{ display: "flex", alignItems: "center", marginBottom: 10, gap: 12 }}>
+          <div style={{ width: 140, textAlign: "right", fontFamily: "'Outfit', sans-serif", fontSize: 12, color: "#999", flexShrink: 0 }}>
+            {step.label}
+          </div>
+          <div style={{ flex: 1, position: "relative", height: 28, background: "rgba(255,255,255,0.03)", borderRadius: 3 }}>
+            <div style={{
+              position: "absolute", left: 0, top: 0, height: "100%", width: `${width}%`,
+              background: colors[index] || "#4a0e0e", borderRadius: 3, transition: "width 0.5s ease-out",
+              display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 8,
+            }}>
+              {width > 8 && (
+                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: index < 2 ? "#000" : "#fff", fontWeight: 700 }}>
+                  {step.value.toLocaleString()}
+                </span>
+              )}
+            </div>
+            {width <= 8 && (
+              <span style={{ position: "absolute", left: `calc(${width}% + 8px)`, top: "50%", transform: "translateY(-50%)", fontFamily: "'Space Mono', monospace", fontSize: 11, color: "#999", fontWeight: 700 }}>
+                {step.value.toLocaleString()}
+              </span>
+            )}
+          </div>
+          <div style={{ width: 50, textAlign: "right", fontFamily: "'Space Mono', monospace", fontSize: 11, color: "#666", flexShrink: 0 }}>
+            {step.pct.toFixed(1)}%
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [inputs, setInputs] = useState(defaultInputs);
+      const [activeTab, setActiveTab] = useState("calculator");
+      const [animateRatio, setAnimateRatio] = useState(false);
+
+      useEffect(() => {
+        setAnimateRatio(true);
+        const t = setTimeout(() => setAnimateRatio(false), 600);
+        return () => clearTimeout(t);
+      }, [inputs]);
+
+      const handleChange = (key, value) => setInputs(prev => ({ ...prev, [key]: value }));
+
+      const result = waterfall(inputs);
+      const expectedPenalty = parseFloat(result.expectedPenalty);
+      const ratio = parseFloat(result.ratio);
+      const verdictColor = ratio > 10 ? "#c1382a" : ratio > 3 ? "#c1873b" : "#2a8c4a";
+      const verdictText = ratio > 10 ? "OVERWHELMINGLY RATIONAL" : ratio > 3 ? "MODERATELY RATIONAL" : "MARGINAL";
+      const verdictSub = ratio > 10
+        ? "Becker's model predicts widespread theft under these conditions. The expected penalty is negligible relative to the gain."
+        : ratio > 3
+        ? "Theft is still rational for risk-neutral actors, but risk-averse individuals may be deterred."
+        : "Close to equilibrium. Small changes in enforcement could shift behavior significantly.";
+
+      const tabs = [
+        { id: "calculator", label: "The Calculator" },
+        { id: "waterfall", label: "The Funnel" },
+        { id: "global", label: "Global View" },
+        { id: "timeline", label: "The Reckoning" },
+      ];
+
+      return (
+        <div style={{ background: "#0a0a0a", color: "#e0e0e0", minHeight: "100vh", fontFamily: "'Outfit', sans-serif", position: "relative", overflow: "hidden" }}>
+          <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E")`,
+            pointerEvents: "none", zIndex: 0 }} />
+
+          <div style={{ position: "relative", zIndex: 1, maxWidth: 820, margin: "0 auto", padding: "40px 24px 80px" }}>
+            {/* Header */}
+            <div style={{ marginBottom: 48, borderBottom: "1px solid rgba(255,255,255,0.08)", paddingBottom: 32 }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: "0.3em", color: "#c1382a", textTransform: "uppercase", marginBottom: 12 }}>
+                ZKE Solutions &middot; Applied Economics
+              </div>
+              <h1 style={{ fontFamily: "'Instrument Serif', serif", fontSize: "clamp(36px, 6vw, 56px)", fontWeight: 400, lineHeight: 1.05, margin: "0 0 16px 0", color: "#fff" }}>
+                The Rational Shoplifter
+              </h1>
+              <p style={{ fontFamily: "'Instrument Serif', serif", fontSize: "clamp(18px, 3vw, 24px)", fontStyle: "italic", color: "#999", lineHeight: 1.4, margin: 0, maxWidth: 600 }}>
+                Why self-checkout theft is the predictable equilibrium of a system retailers chose to build
+              </p>
+              <div style={{ display: "flex", gap: 24, marginTop: 20, fontFamily: "'Space Mono', monospace", fontSize: 10, color: "#555", flexWrap: "wrap" }}>
+                <span>Becker (1968)</span><span>&middot;</span><span>Tsebelis (1990)</span><span>&middot;</span><span>ECR / Beck (2018, 2022)</span>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div style={{ display: "flex", gap: 0, marginBottom: 36, borderBottom: "1px solid rgba(255,255,255,0.08)", overflowX: "auto" }}>
+              {tabs.map(tab => (
+                <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
+                  background: "none", border: "none", cursor: "pointer",
+                  fontFamily: "'Space Mono', monospace", fontSize: 11,
+                  color: activeTab === tab.id ? "#fff" : "#555",
+                  padding: "10px 16px", whiteSpace: "nowrap",
+                  borderBottom: activeTab === tab.id ? "2px solid #c1382a" : "2px solid transparent",
+                  transition: "all 0.2s",
+                }}>{tab.label}</button>
+              ))}
+            </div>
+
+            {/* Calculator */}
+            {activeTab === "calculator" && (
+              <div>
+                <div className="calc-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: "0.2em", color: "#555", textTransform: "uppercase", marginBottom: 16 }}>Adjust Assumptions</div>
+                    {sliderConfig.map(config => (
+                      <Slider key={config.key} config={config} value={inputs[config.key]} onChange={handleChange} />
+                    ))}
+                    <button onClick={() => setInputs(defaultInputs)} style={{
+                      background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)",
+                      color: "#666", fontFamily: "'Space Mono', monospace", fontSize: 10,
+                      padding: "6px 14px", cursor: "pointer", borderRadius: 3, marginTop: 8,
+                    }}>Reset to defaults</button>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: "0.2em", color: "#555", textTransform: "uppercase", marginBottom: 16 }}>Becker Model Output</div>
+                    <div style={{ background: "rgba(193,56,42,0.06)", border: "1px solid rgba(193,56,42,0.15)", borderRadius: 6, padding: 28, textAlign: "center", marginBottom: 24 }}>
+                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "#888", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 8 }}>Benefit-to-Cost Ratio</div>
+                      <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: ratio > 99 ? 64 : 80, fontWeight: 400, color: verdictColor, lineHeight: 1, marginBottom: 4, transition: "transform 0.3s", transform: animateRatio ? "scale(1.05)" : "scale(1)" }}>
+                        {ratio > 999 ? "999+" : result.ratio}<span style={{ fontSize: 28, color: "#666" }}>:1</span>
+                      </div>
+                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, fontWeight: 700, color: verdictColor, letterSpacing: "0.15em", marginBottom: 8 }}>{verdictText}</div>
+                      <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 12, color: "#777", lineHeight: 1.5, maxWidth: 320, margin: "0 auto" }}>{verdictSub}</div>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 }}>
+                      <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 4, padding: 16 }}>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#666", textTransform: "uppercase" }}>Gain per theft</div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 24, fontWeight: 700, color: "#fff", marginTop: 4 }}>${inputs.theftValue}</div>
+                      </div>
+                      <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 4, padding: 16 }}>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#666", textTransform: "uppercase" }}>Expected penalty</div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 24, fontWeight: 700, color: verdictColor, marginTop: 4 }}>${result.expectedPenalty}</div>
+                      </div>
+                    </div>
+                    <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: 4, padding: 16, fontFamily: "'Space Mono', monospace", fontSize: 10, color: "#555", lineHeight: 2, borderLeft: "2px solid rgba(193,56,42,0.3)" }}>
+                      <div style={{ color: "#888", marginBottom: 4 }}>E(penalty) = P(detect) x P(report) x P(clear) x P(convict) x P(sentence) x Fine</div>
+                      <div style={{ color: "#bbb" }}>= {inputs.detectRate} x {inputs.reportRate} x {inputs.clearanceRate} x {inputs.convictionRate} x {inputs.sentenceRate} x ${inputs.avgFine}</div>
+                      <div style={{ color: "#c1382a", fontWeight: 700 }}>= ${result.expectedPenalty} expected cost per theft</div>
+                    </div>
+                    <div style={{ marginTop: 24, padding: "16px 20px", background: "rgba(193,56,42,0.04)", borderRadius: 4, border: "1px solid rgba(193,56,42,0.1)" }}>
+                      <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 15, fontStyle: "italic", color: "#ccc", lineHeight: 1.6 }}>
+                        "A rational agent steals when the expected benefit exceeds the expected cost. The question is not why people steal at self-checkout. The question is why anyone pays."
+                      </div>
+                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#555", marginTop: 8 }}>After Gary Becker, "Crime and Punishment: An Economic Approach" (1968)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Waterfall */}
+            {activeTab === "waterfall" && (
+              <div>
+                <div style={{ marginBottom: 24 }}>
+                  <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 24, color: "#fff", marginBottom: 8 }}>The Enforcement Funnel</div>
+                  <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#888", lineHeight: 1.6, margin: 0 }}>
+                    What happens to {inputs.thefts.toLocaleString()} self-checkout thefts as they pass through the criminal justice system. Each stage filters out the vast majority of incidents.
+                  </p>
+                </div>
+                <div style={{ marginBottom: 32 }}>
+                  {result.steps.map((step, i) => (<WaterfallBar key={i} step={step} index={i} maxValue={inputs.thefts} />))}
+                </div>
+                <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 32 }}>
+                  <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 4, padding: 20, textAlign: "center" }}>
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 32, fontWeight: 700, color: "#c1382a" }}>{result.steps[result.steps.length - 1].pct.toFixed(2)}%</div>
+                    <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 11, color: "#666", marginTop: 4 }}>of thefts reach sentencing</div>
+                  </div>
+                  <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 4, padding: 20, textAlign: "center" }}>
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 32, fontWeight: 700, color: "#c1873b" }}>${result.expectedPenalty}</div>
+                    <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 11, color: "#666", marginTop: 4 }}>expected cost per theft</div>
+                  </div>
+                  <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 4, padding: 20, textAlign: "center" }}>
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 32, fontWeight: 700, color: "#fff" }}>{(inputs.thefts - result.sentenced).toLocaleString()}</div>
+                    <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 11, color: "#666", marginTop: 4 }}>of {inputs.thefts.toLocaleString()} face zero consequences</div>
+                  </div>
+                </div>
+                <div style={{ padding: "20px 24px", background: "rgba(255,255,255,0.02)", borderRadius: 4, borderLeft: "3px solid #c1382a" }}>
+                  <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 16, fontStyle: "italic", color: "#ccc", lineHeight: 1.6, marginBottom: 8 }}>
+                    Becker's key insight: raising fines (f) without raising detection probability (p) is futile. If p approaches zero, no finite f can deter.
+                  </div>
+                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 13, color: "#888", lineHeight: 1.6 }}>
+                    Retailers chose to minimize p (one attendant for 6-10 machines, no confrontation policies) while relying on f (civil recovery letters, criminal penalties). Becker predicted exactly this outcome in 1968.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Global */}
+            {activeTab === "global" && (
+              <div>
+                <div style={{ marginBottom: 24 }}>
+                  <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 24, color: "#fff", marginBottom: 8 }}>The Evidence Is Not Ambiguous</div>
+                  <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#888", lineHeight: 1.6, margin: 0 }}>
+                    Self-checkout increases theft in every country where it's been deployed. Japan's shrinkage rate is one-quarter of the U.S. rate — and 80% of their shoplifting now occurs at SCO.
+                  </p>
+                </div>
+                <div style={{ display: "grid", gap: 16, marginBottom: 32 }}>
+                  {comparisonData.map((row, i) => (
+                    <div key={i} className="country-grid" style={{
+                      background: "rgba(255,255,255,0.03)", borderRadius: 6, padding: 24,
+                      display: "grid", gridTemplateColumns: "120px 1fr 1fr 1fr", gap: 20, alignItems: "center",
+                      borderLeft: `3px solid ${i === 0 ? "#c1382a" : i === 1 ? "#c1873b" : "#d4a574"}`,
+                    }}>
+                      <div><div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 20, color: "#fff" }}>{row.country}</div></div>
+                      <div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#555", textTransform: "uppercase" }}>Shrinkage Rate</div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 18, fontWeight: 700, color: "#fff", marginTop: 2 }}>{row.shrinkRate}</div>
+                      </div>
+                      <div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#555", textTransform: "uppercase" }}>SCO Theft Increase</div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 18, fontWeight: 700, color: "#c1382a", marginTop: 2 }}>{row.scoIncrease}</div>
+                      </div>
+                      <div>
+                        <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#555", textTransform: "uppercase" }}>Response</div>
+                        <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 13, color: "#999", marginTop: 2 }}>{row.response}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: "0.2em", color: "#555", textTransform: "uppercase", marginBottom: 12 }}>By the Numbers</div>
+                <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12, marginBottom: 32 }}>
+                  {[
+                    { stat: "$112.1B", label: "U.S. retail shrinkage, FY2022 (NRF)" },
+                    { stat: "27%", label: "of Americans admit intentional SCO theft (2025)" },
+                    { stat: "0%", label: "of shrinkage covered by standard insurance" },
+                    { stat: "$1.2B", label: "Target's annual shrink losses (FY2023)" },
+                    { stat: "12,000", label: "Dollar General stores stripped of SCO" },
+                    { stat: "29bp", label: "DG margin improvement after SCO removal" },
+                    { stat: "1.2M", label: "Civil recovery demand letters/year (Palmer Reifler)" },
+                    { stat: "<10", label: "Actual lawsuits filed per year (same firm)" },
+                  ].map((item, i) => (
+                    <div key={i} style={{ background: "rgba(255,255,255,0.03)", borderRadius: 4, padding: 16, display: "flex", alignItems: "baseline", gap: 12 }}>
+                      <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 16, fontWeight: 700, color: "#c1382a", flexShrink: 0 }}>{item.stat}</span>
+                      <span style={{ fontFamily: "'Outfit', sans-serif", fontSize: 12, color: "#777" }}>{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ padding: "20px 24px", background: "rgba(193,56,42,0.04)", borderRadius: 4, border: "1px solid rgba(193,56,42,0.12)" }}>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, color: "#c1382a", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 8 }}>The Insurance Gap</div>
+                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#ccc", lineHeight: 1.7 }}>
+                    Standard commercial property insurance covers burglary and robbery — not shoplifting. Shrinkage is classified as "mysterious disappearance" and explicitly excluded. The entire $112 billion is self-insured, unrecoverable loss passed through to every customer who pays.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Timeline */}
+            {activeTab === "timeline" && (
+              <div>
+                <div style={{ marginBottom: 24 }}>
+                  <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 24, color: "#fff", marginBottom: 8 }}>The Reckoning</div>
+                  <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#888", lineHeight: 1.6, margin: 0 }}>
+                    Retailers spent two decades building frictionless theft infrastructure, then acted surprised when people used it. The pullback began in 2023. By mid-2024, the four largest discount and mass-market retailers had all restricted or removed self-checkout.
+                  </p>
+                </div>
+                <div style={{ position: "relative", paddingLeft: 32, marginBottom: 40 }}>
+                  <div style={{ position: "absolute", left: 7, top: 8, bottom: 8, width: 2, background: "linear-gradient(to bottom, #d4a574, #c1873b, #c1382a, #4a0e0e)" }} />
+                  {timelineData.map((item, i) => {
+                    const dotColor = item.type === "adopt" ? "#d4a574" : item.type === "peak" ? "#c1873b" : item.type === "warn" ? "#c1382a" : item.type === "result" ? "#2a8c4a" : "#8b1a1a";
+                    return (
+                      <div key={i} style={{ display: "flex", gap: 20, marginBottom: 20, alignItems: "flex-start" }}>
+                        <div style={{ width: 16, height: 16, borderRadius: "50%", background: dotColor, flexShrink: 0, marginTop: 2, position: "relative", zIndex: 1, boxShadow: `0 0 8px ${dotColor}40` }} />
+                        <div>
+                          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 12, fontWeight: 700, color: dotColor }}>{item.year}</div>
+                          <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#ccc", marginTop: 2 }}>{item.event}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ padding: "24px 28px", background: "rgba(255,255,255,0.02)", borderRadius: 4, borderLeft: "3px solid #c1382a" }}>
+                  <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 16, fontStyle: "italic", color: "#ccc", lineHeight: 1.7, marginBottom: 12 }}>
+                    In game theory, increasing the penalty for an offense in a mixed-strategy equilibrium does not reduce the crime rate. It causes the enforcer to reduce enforcement frequency. The only way to change the equilibrium is to change the structure of the game.
+                  </div>
+                  <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 13, color: "#888", lineHeight: 1.6 }}>
+                    Dollar General understood this. They didn't increase penalties. They didn't add cameras. They removed the machines. Margin recovered within two quarters.
+                  </div>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#555", marginTop: 12 }}>
+                    Tsebelis, "Penalty Has No Impact on Crime" — American Political Science Review (1990)
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Footer */}
+            <div style={{ marginTop: 56, paddingTop: 24, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 9, color: "#444", lineHeight: 2 }}>
+                Sources: Becker (1968), Tsebelis (1990), ECR/Beck (2018, 2022), NRF National Retail Security Survey,
+                FBI UCR (2019-2024), Manhattan DA Dashboard, BJS/NCVS, LendingTree (2025), Target/Dollar General SEC filings.
+                <br />Interactive model for educational purposes. Not investment advice.
+                <br /><br />
+                <a href="https://zkesolutions.substack.com" style={{ color: "#555", textDecoration: "none" }}>zkesolutions.substack.com</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+
+
+</body></html>
